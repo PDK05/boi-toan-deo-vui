@@ -70,7 +70,7 @@ p03|có tay nghề, được người ta nể|làm lơ mơ, ra kết quả tầm
 p04|có của mà ôm khư khư|bị kẹt, bị trễ, có người cản
 p05|thiếu trước hụt sau, đứng ngoài trời lạnh|lộn xộn, đổ bể, không ai nghe ai
 p06|có người cho, có phần liền trước mắt|tham, ganh, tưởng có mà không có
-p07|lúc nói tiền lúc nói cãi, bài này nó trái ngược lắm|lo chuyện tiền, nhất là tiền cho mượn
+p07|chuyện tiền bạc buôn bán, mà cũng dễ cãi nhau vì nó|lo chuyện tiền, nhất là tiền cho mượn
 p08|cặm cụi làm, tay nghề đang lên|muốn nhiều mà hụt, khéo mà khéo lách
 p09|an toàn, tự mình có, chắc chắn|bị gạt, tính rồi đổ bể
 p10|có của, có nhà, chuyện gia đình đủ đầy|may rủi, dễ mất, như đánh bạc

@@ -5,6 +5,7 @@ const ASK = {
   love: [
     { q: 'Cho {a} hỏi chút, hai đứa đang quen nhau hay mới để ý thôi?', a: [['Dạ mới để ý thôi ạ.', 0], ['Tụi em đang quen, vui lắm ạ.', 1], ['Tụi em chia tay rồi ạ.', -1]] },
     { q: 'Dạo này người ta có nhắn cho em không?', a: [['Có nhắn mà trả lời chậm lắm ạ.', 0], ['Im luôn ạ.', -1], ['Ngày nào cũng nhắn ạ.', 1]] },
+    { q: 'Hai đứa tìm hiểu nhau bao lâu rồi?', a: [['Mới hơn một tháng ạ.', 0], ['Gần nửa năm rồi ạ.', 0], ['Hơn một năm rồi ạ.', 0]] },
     { q: 'Người ta lớn hơn hay nhỏ hơn em?', a: [['Lớn hơn em mấy tuổi ạ.', 0], ['Nhỏ hơn em ạ.', 0], ['Bằng tuổi ạ.', 0]] },
     { q: 'Hai bên có hay giận nhau không?', a: [['Giận hoài luôn ạ.', -1], ['Ít khi ạ, nói chuyện hợp lắm.', 1], ['Lâu lâu mới giận ạ.', 0]] },
   ],

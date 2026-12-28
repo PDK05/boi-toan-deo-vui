@@ -165,14 +165,15 @@ function tale(ds, v = 0) {
 /* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
 function talkHTML(ds) {
   const t = state.talk; if (!t) return '';
-  const a = personaOf(ds, state.tale), say = x => asPersona(x, a);
+  const a = personaOf(ds, state.tale), chi = a === 'chị', say = x => chi ? north(asPersona(x, a)) : asPersona(x, a), topic = topicOf(question());
   const line = (who, text) => `<div class="msg ${who}"><span class="muted small">${who === 'bot' ? 'Người bói' : 'Người hỏi'}</span><br>${text}</div>`;
   const out = t.list.slice(0, t.shown).map(x => {
-    const key = SPREADS[ds.length][x.card], reply = x.react || readCard(x, ds, topicOf(question()), key, key && POS[key][0].toLowerCase());
-    return line('bot', say(x.q)) + line('user', x.ans) + line('bot', say(reply)) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
+    const key = SPREADS[ds.length][x.card], reply = x.react || (chi ? readNorth(x, ds, topic, key) : readCard(x, ds, topic, key, key && POS[key][0].toLowerCase()));
+    return line('bot', say(x.q)) + line('user', chi ? north(x.ans) : x.ans) + line('bot', say(reply)) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
   });
+  if (chi) out.unshift(line('bot', `Em tập trung nghĩ về ${topic === 'love' ? 'đối phương' : 'chuyện này'} giúp chị nhá.`));
   if (t.shown === t.list.length) {
-    out.push(line('bot', say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
+    out.push(line('bot', chi ? `Rồi, nói chung là nó vẫn thế thôi. ${endNorth(question(), kindOf(sumOf(ds)), state.tale)}` : say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
   }
   return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời của người hỏi là ngẫu nhiên. Nghĩa lá theo Waite; câu “nên…” suy ra từ lá đó thuận hay nghịch.</p>`;
 }
@@ -186,7 +187,7 @@ function renderTalk(ds) {
     $('ask-more').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   };
 }
-const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết từ nghĩa các lá, mô phỏng cách nói của người bói online. Cảnh và người trong chuyện là minh họa. Câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
+const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết từ nghĩa các lá, mô phỏng cách nói của người bói online. Câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
 
 // Cùng một bộ bài, hai người giải: mỗi người nhấn các lá hợp ý mình và lái các lá trái ý. side = 1 kể theo hướng tốt, -1 theo hướng xấu
 function spin(ds, side) {

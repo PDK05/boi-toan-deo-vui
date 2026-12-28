@@ -91,34 +91,19 @@ function endLine(q, kind, i) {
 }
 const personaOf = (ds, v) => ['anh', 'chị'][(ds.reduce((t, d) => t + d.c * 2 + d.r, 0) + v) % 2];
 const asPersona = (t, a) => t.replace(/(^|[.!?] )\{a\}/g, (m, x) => x + a[0].toUpperCase() + a.slice(1)).replace(/\{a\}/g, a);
-// Câu hỏi chung chung thì người bói kể hẳn thành chuyện. Cảnh chọn theo bộ của lá và lá đó thuận, lưng chừng hay nghịch
-const SCENE = {
-  w: { yes: ['có bữa em hứng lên làm một lèo tới khuya mà vui', 'có bữa em quyết cái rụp, ai cũng bất ngờ'], mid: ['có bữa em tính đi rồi lại thôi', 'có bữa em đứng trước cửa mà chưa dám vô'], no: ['có bữa em ôm hết việc rồi về nằm thở', 'có bữa em bực quá bỏ ngang'] },
-  c: { yes: ['có bữa ngồi ăn với người mình thương mà cười hoài', 'có bữa em nhận một tin nhắn mà vui cả ngày'], mid: ['có bữa em mở hình cũ ra coi lại', 'có bữa em ngồi một mình nghe đi nghe lại một bài'], no: ['có bữa em nghe một câu mà buồn tới giờ', 'có bữa em cười ngoài mặt rồi về khóc'] },
-  s: { yes: ['có bữa em nói thẳng ra một lần rồi nhẹ người', 'có bữa em tự gỡ được một chuyện rối lâu ngày'], mid: ['có bữa em soạn một tin dài rồi xóa', 'có bữa em nghe hai bên nói mà không biết tin ai'], no: ['có bữa em nằm trằn trọc tới sáng', 'có bữa cãi một trận rồi không ai nói với ai nữa'] },
-  p: { yes: ['có bữa em cầm món tiền tự mình làm ra mà sướng', 'có bữa em mua được cái mình muốn lâu rồi'], mid: ['có bữa em ngồi tính tới tính lui một khoản', 'có bữa em một tay lo việc này một tay lo việc nọ'], no: ['có bữa em mở ví ra mà thở dài', 'có bữa em trả giùm người ta rồi không dám nhắc'] },
-  m: { yes: ['có một bước ngoặt mà nhờ nó em mới được như giờ', 'có bữa em tự dưng thấy thông suốt hẳn'], mid: ['có một chuyện lớn mà em chưa kể hết với ai', 'có một đoạn em chỉ biết chờ thôi'], no: ['có một chuyện ập tới làm em đổi hẳn', 'có bữa em phải buông một thứ mà em tiếc lắm'] },
-};
-// Lá hình (Tiểu Đồng, Hiệp Sĩ, Nữ Hoàng, Vua) thì kể thành một người
-const PERSON = { 11: 'một người nhỏ tuổi, hay nhắn tin', 12: 'một người hay đi, tới rồi lại đi', 13: 'một người phụ nữ, nhìn hiền mà để ý hết', 14: 'một người đàn ông chững chạc, ít nói' };
-const sceneOf = (d, k) => SCENE[CARDS[d.c].id[0]][kindOf(scoreOf(d))][k % 2];
-const isVague = q => kindOfQuestion(q) === 'how' || (topicOf(q) === 'life' && kindOfQuestion(q) === 'yesno');
 // v: lần đổi cách kể
 function tellStory(ds, q, v) {
+  if (personaOf(ds, v) === 'chị') return tellNorth(ds, q, v);
   const n = ds.length, T = TELL[topicOf(q)], seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[(Math.floor(seed / k) + v) % a.length];
   const mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]], s = { past: scoreOf(ds[0]), now: sumOf(mid), next: scoreOf(ds[n - 1]) }, k = x => kindOf(s[x]);
   const turn = (a, b) => k(a) === k(b) ? 'Rồi ' : 'Nhưng mà ';
   const a = personaOf(ds, v), up = t => t[0].toUpperCase() + t.slice(1);
-  const court = ds.find(d => CARDS[d.c].id[0] !== 'm' && +CARDS[d.c].id.slice(1) > 10), vague = isVague(q);
-  // lá giữa tiêu biểu: lá cùng chiều với tổng của đoạn giữa
-  const key = mid.find(d => kindOf(scoreOf(d)) === k('now'));
-  const c0 = seed + v, sceneNow = key || mid[0];
-  const body = vague ? [`Em hỏi chung vậy thôi chứ {a} thấy rõ lắm nha.${court ? ` Trong bài có ${PERSON[+CARDS[court.c].id.slice(1)]}.` : ''}`,
-    ...(n === 1 ? [] : [`Hồi trước á ${sceneOf(ds[0], c0)}, kiểu ${sayOf(ds[0])} á.`]),
-    `${n === 1 ? 'Dạo này á' : turn('past', 'now').trim() + ' gần đây'} ${sceneOf(sceneNow, c0 + 1)}, kiểu ${sayOf(sceneNow)}.`,
-    `${n === 1 ? 'Rồi ' : turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${n > 2 ? ` Tại {a} thấy khúc sau nó kiểu ${sayOf(ds[n - 1])}.` : ''}`] : n === 1
-    ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}, kiểu ${sayOf(ds[0])} á.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.`]
-    : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}, kiểu ${sayOf(ds[0])} á.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}${key ? `, ${sayOf(key)}` : ''}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${n > 2 ? ` Tại {a} thấy khúc sau nó kiểu ${sayOf(ds[n - 1])}.` : ''}`];
+  // Chỉ nhắc ý của một lá mỗi lần kể: lúc thì lá đang nói về hiện tại, lúc thì lá cuối. Nhồi hết vào thì nghe không giống người nói
+  const key = mid.find(d => kindOf(scoreOf(d)) === k('now')), onNow = key && v % 4 < 2;
+  const hintNow = onNow ? `, ${/kiểu/.test(of(T.now[k('now')], 2)) ? '' : 'kiểu '}${sayOf(key)} á` : '', hintNext = !onNow ? ` Khúc này nó kiểu ${sayOf(ds[n - 1])}.` : '';
+  const body = n === 1
+    ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}${hintNow}.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.${hintNext}`]
+    : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}${hintNow}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${hintNext}`];
   const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${endLine(q, kindOf(sumOf(ds)), Math.floor(seed / 6) + v)} ${of(TELL.bye, 9)}`];
   return text.map(t => `<p>${asPersona(t, a)}</p>`).join('');
 }
