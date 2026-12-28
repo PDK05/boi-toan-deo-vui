@@ -370,6 +370,7 @@ details summary { cursor: pointer; font-size: 13px; color: #ccc; }
   .pick-area { position: static; container-type: normal; padding: 10px; }
   .pick-grid { grid-template-columns: repeat(7, 1fr); }
   .pick-grid .first { grid-column-start: 1; }
-  .ax { display: none; }
+  .ax:not(.side) { display: none; }
+  .ax.side { grid-column: 1 / -1; font-size: 13px; padding-top: 6px; }
   .pick-grid .at { display: block; position: absolute; right: 2px; bottom: 2px; background: #111; color: #eee; font-size: 11px; line-height: 15px; padding: 0 3px; }
 }
