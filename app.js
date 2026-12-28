@@ -438,7 +438,7 @@ function renderProof() {
     <p>${my ? `Lần bốc của bạn ra <b>${NAME[kindOf(sumOf(my))].toLowerCase()}</b>, nhưng đó chỉ là 1 trong ${big(t.total)} trường hợp có khả năng ngang nhau. ` : ''}Mỗi trường hợp đều đọc được thành một câu trả lời nghe hợp lý. Bộ bài không chọn giữa chúng, việc xào bài mới chọn.</p>
     <p>Đổi sang câu hỏi khác, các con số trên giữ nguyên, vì công thức đếm không có chỗ nào chứa câu hỏi.</p></section>
     <section class="group" id="one-card" hidden></section>
-    <section class="group"><div class="group-header">Hai lời giải trái ngược</div><p>Máy bốc thử hai lần cho cùng câu hỏi của bạn. Cả hai đều có thể xảy ra.</p><div id="pairs"></div><button type="button" id="more-pair">Cặp khác</button></section>
+    <section class="group"><div class="group-header">Hai lời giải trái ngược</div><p>Máy bốc thử hai lần cho cùng câu hỏi của bạn. Cả hai đều có thể xảy ra.</p><div id="pairs"></div><button type="button" id="more-pair">Bốc cặp khác</button></section>
     <section class="group"><div class="group-header">Hỏi lại đúng câu đó 1.000 lần</div>
       <p>Bài có biết câu trả lời thì phải trả lời nhất quán, và câu hỏi ngược lại phải cho kết quả khác hẳn.</p>
       <label class="small" for="q-alt">Câu hỏi khác để so</label><textarea id="q-alt" rows="1" maxlength="160">Điều ngược lại mới đúng, phải không?</textarea>
@@ -446,10 +446,12 @@ function renderProof() {
   out.querySelectorAll('.group + .group').forEach(g => g.style.marginTop = '16px');
   const pairs = () => {
     const get = k => { for (;;) { const d = drawCards(n, state.rev); if (kindOf(sumOf(d)) === k) return d; } };
+    const sets = { yes: get('yes'), no: get('no') }, turn = { yes: 0, no: 0 };
     $('pairs').innerHTML = ['yes', 'no'].map(k => {
-      const ds = get(k);
-      return `<div class="pair"${k === 'no' ? ' style="margin-top:6px"' : ''}><div class="verdict">${verdictHTML(sumOf(ds))}</div><div class="cards">${ds.map(d => img(d, true)).join('')}</div><p class="small">${overview(ds)}</p>${tale(ds)}</div>`;
+      const ds = sets[k];
+      return `<div class="pair"${k === 'no' ? ' style="margin-top:6px"' : ''}><div class="verdict">${verdictHTML(sumOf(ds))}</div><div class="cards">${ds.map(d => img(d, true)).join('')}</div><p class="small">${overview(ds)}</p><div data-tale="${k}">${tale(ds)}</div><button type="button" data-retell="${k}" style="margin-top:8px;width:100%">Giải kiểu khác</button></div>`;
     }).join('') + TALE_NOTE;
+    $('pairs').onclick = e => { const k = e.target.dataset.retell; if (k) $('pairs').querySelector(`[data-tale="${k}"]`).innerHTML = tale(sets[k], ++turn[k]); };
   };
   pairs(); $('more-pair').onclick = pairs;
   $('ask').onclick = () => {
