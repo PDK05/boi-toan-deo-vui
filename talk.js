@@ -74,6 +74,10 @@ const ASK = {
       ['Em hay thức khuya ạ.', 'Đó, đầu em không chịu nghỉ, năng lượng báo rõ lắm.'],
       ['Em ngủ bình thường ạ.', 'Ngủ được mà dậy vẫn thấy mệt, em để ý coi.'],
       ['Lúc được lúc không ạ.', 'Y như bộ bài này, lúc lên lúc xuống.']] },
+    { q: 'Gần đây có ai mới bước vô cuộc sống của em không?', a: [
+      ['Có một người mới quen ạ.', 'Đó, người này vô không phải để đi ngang đâu.'],
+      ['Dạ không có ai.', 'Chưa có thôi, chứ cửa đang hé rồi.'],
+      ['Có người cũ quay lại ạ.', 'Biết ngay, nên nãy giờ {a} cứ thấy chuyện cũ.']] },
   ],
 };
 // Đoán chủ đề từ câu chữ, chỉ để chọn câu hỏi thêm. Không ảnh hưởng lá bài hay điểm.
@@ -98,15 +102,23 @@ const AGE = {
   money: ['Tuổi này chưa giữ được tiền đâu, phải qua một lần vấp mới chín.', 'Tuổi này tiền bắt đầu vô mà cũng là tuổi dễ tin người nhất.', 'Tuổi này lộc tới muộn, mà muộn thì mới bền.'],
   life: ['Tuổi này còn non, chuyện gì cũng thấy to, từ từ sẽ chín.', 'Tuổi này là tuổi giao thời, ai cũng chông chênh hết đó.', 'Tuổi này trải đời rồi, nên buồn mà không nói ra.'],
 };
+// Không phải lần nào hỏi tuổi cũng để nói chín với non: có khi nói hạn, có khi so với bạn bè, có khi hỏi rồi bỏ qua
+const AGE_LUCK = ['Tuổi này năm nay dính hạn nhẹ thôi, qua sinh nhật là đỡ.', 'Tuổi này đang vô đoạn chuyển vận, nên chuyện gì cũng hơi xáo trộn.', 'Tuổi này năm nay có quý nhân, mà phải để ý mới thấy.'];
+const AGE_PEERS = ['Tuổi này bạn bè ai cũng đang tìm đường, em đừng so với tụi nó.', 'Tuổi này bạn bè lần lượt yên bề, nên em hay lấy mình ra so.', 'Tuổi này người nhà hỏi tới hỏi lui, nên em bị áp lực.'];
+const AGE_SKIP = ['Ok em, {a} hỏi để canh năng lượng thôi.', 'Rồi, {a} biết rồi nha, để coi tiếp.', 'Ừ, hỏi cho biết thôi, tuổi không quan trọng đâu.'];
 function ageRound(t) {
   const band = randInt(3), ages = [[18, 22], [23, 29], [30, 45]].map(([lo, hi]) => lo + randInt(hi - lo + 1)), other = (band + 1 + randInt(2)) % 3;
-  return { q: pickOne(AGE_ASK), a: [[`Dạ em ${ages[band]} tuổi ạ.`, AGE[t][band]]], alt: `Nếu đáp ${ages[other]} tuổi thì người bói sẽ nói: “${AGE[t][other]}”` };
+  const byAge = list => [list[band], `Nếu đáp ${ages[other]} tuổi thì người bói sẽ nói: “${list[other]}”`];
+  const [react, alt] = [() => byAge(AGE[t]), () => byAge(AGE_PEERS), () => [pickOne(AGE_LUCK), 'Câu này nói với tuổi nào cũng được.'], () => [pickOne(AGE_SKIP), '']][randInt(4)]();
+  return { q: pickOne(AGE_ASK), a: [[`Dạ em ${ages[band]} tuổi ạ.`, react]], alt, skip: !alt };
 }
-// 4 lượt hỏi: 1 câu hỏi tuổi ở lượt đầu hoặc lượt hai, và 3 câu theo chủ đề
+// 4 lượt hỏi. Khoảng một nửa số lần có một câu hỏi tuổi. Lá bài cũng chỉ được viện dẫn trong khoảng một nửa số lượt
 function newTalk(q, count) {
-  const t = topicOf(q), qs = mixed(ASK[t]).slice(0, 3);
-  qs.splice(randInt(2), 0, ageRound(t));
+  const t = topicOf(q), askAge = randInt(2) === 1;
+  let qs = mixed(ASK[t]).slice(0, askAge ? 3 : 4);
+  if (qs.length < 4 - askAge) qs = mixed([...qs, pickOne(ASK.life)]);
+  if (askAge) qs.splice(randInt(4), 0, ageRound(t));
   let order = [];
   while (order.length < qs.length) order = order.concat(mixed([...Array(count).keys()]));
-  return qs.map((x, i) => { const [ans, react] = pickOne(x.a); return { q: x.q, ans, react, alt: x.alt, card: order[i] }; });
+  return qs.map((x, i) => { const [ans, react] = pickOne(x.a); return { q: x.q, ans, react, alt: x.alt, card: x.skip || randInt(2) ? -1 : order[i] }; });
 }

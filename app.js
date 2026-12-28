@@ -167,13 +167,13 @@ function talkHTML(ds) {
   const a = personaOf(ds, state.tale), say = x => asPersona(x, a);
   const line = (who, text) => `<div class="msg ${who}"><span class="muted small">${who === 'bot' ? 'Người bói' : 'Người hỏi'}</span><br>${text}</div>`;
   const out = t.list.slice(0, t.shown).map(x => {
-    const d = ds[x.card], p = POS[SPREADS[ds.length][x.card]][0].toLowerCase();
-    return line('bot', say(x.q)) + line('user', x.ans) + line('bot', `${say(x.react)} Vì vậy lá <b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b> mới ra ở chỗ ${p}.`) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
+    const d = ds[x.card], card = d ? ` Vì vậy lá <b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b> mới ra ở chỗ ${POS[SPREADS[ds.length][x.card]][0].toLowerCase()}.` : '';
+    return line('bot', say(x.q)) + line('user', x.ans) + line('bot', say(x.react) + card) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
   });
   if (t.shown === t.list.length) {
     out.push(line('bot', say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
   }
-  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời là ngẫu nhiên. Người hỏi đáp kiểu nào thì người bói cũng nói là bài đã báo trước.</p>`;
+  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời là ngẫu nhiên. Người hỏi đáp kiểu nào thì người bói cũng có câu để nói tiếp.</p>`;
 }
 function renderTalk(ds) {
   const t = state.talk, done = t && t.shown === t.list.length;
