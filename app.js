@@ -122,7 +122,7 @@ function useHand() {
 }
 
 function deal() {
-  state.done = true;
+  state.done = true; state.tale = 0;
   renderSpread(false);
   $('table').querySelectorAll('.slot').forEach((s, i) => setTimeout(() => s.classList.add('up'), calm() ? 0 : 250 + i * 220));
   $('d-verdict').innerHTML = verdictHTML(sumOf(drawn()));
@@ -145,29 +145,40 @@ const HELLO = [
   'Bạn đọc được những dòng này thì không phải ngẫu nhiên đâu nha.',
   'Khoan đi đã, tin nhắn này dành riêng cho bạn đó.',
   'Hít một hơi thật sâu nào, năng lượng của bạn hôm nay mạnh lắm.',
+  'Trời ơi, vừa lật bài ra là mình nổi da gà luôn.',
+  'Bộ này lên tiếng rõ lắm nha, bạn ngồi xuống nghe mình nói.',
+  'Mình không quen bạn, nhưng bài kể chuyện của bạn rõ lắm.',
 ];
 const BARNUM = [
   'Mình cảm nhận bạn là người ngoài mặt thì ổn, nhưng trong lòng nghĩ nhiều lắm.',
   'Dạo này bạn hay suy nghĩ về đêm, có chuyện chưa kể với ai đúng không?',
   'Bạn cho đi nhiều mà ít khi được nhận lại tương xứng, mình thấy rõ luôn.',
+  'Bạn mạnh mẽ vậy thôi chứ cũng có lúc chỉ muốn được ai đó hiểu mình.',
+  'Gần đây có một người cứ quanh quẩn trong đầu bạn, bạn biết là ai mà.',
 ];
 const SAY = {
-  yes: ['CÓ', 'Năng lượng đang ủng hộ bạn, cứ tin vào trực giác của mình.'],
-  no: ['KHÔNG', 'Ít nhất là lúc này. Cái gì không thuộc về mình thì để nó đi, cái tốt hơn đang tới.'],
-  mid: ['CHƯA RÕ', 'Vũ trụ chưa muốn trả lời, bạn đợi thêm tín hiệu nha.'],
+  yes: ['CÓ', ['Năng lượng đang ủng hộ bạn, cứ tin vào trực giác của mình.', 'Cửa đang mở rồi, bạn chỉ cần bước tới.', 'Cái gì là của mình thì sẽ về với mình.', 'Tin vui gần hơn bạn nghĩ đó.']],
+  no: ['KHÔNG', ['Ít nhất là lúc này. Cái gì không thuộc về mình thì để nó đi, cái tốt hơn đang tới.', 'Vũ trụ đang kéo bạn ra khỏi chuyện này để bảo vệ bạn.', 'Chưa đúng người, chưa đúng lúc, đừng ép.', 'Bạn biết câu trả lời từ trước rồi, chỉ là chưa muốn nhận thôi.']],
+  mid: ['CHƯA RÕ', ['Vũ trụ chưa muốn trả lời, bạn đợi thêm tín hiệu nha.', 'Mọi thứ còn đang xoay, tùy bạn bước bước nào trước.', 'Hỏi lại khi lòng bạn yên hơn nha.', 'Có một chuyện phải xảy ra trước đã, rồi mới có câu trả lời.']],
 };
-const BYE = ['Ai thấy đúng thì nói “nhận” để giữ năng lượng nha.', 'Đón vía này về nha cả nhà.', 'Lưu lại nha, 3 ngày nữa quay lại xem có đúng không.'];
-function tale(ds) {
+const BYE = [
+  'Ai thấy đúng thì nói “nhận” để giữ năng lượng nha.', 'Đón vía này về nha cả nhà.', 'Lưu lại nha, 3 ngày nữa quay lại xem có đúng không.', 'Đúng tới đâu thì bạn tự biết ha.',
+  'Tin thì nhận, không tin thì cho qua nha.', 'Trong 7 ngày tới để ý các con số lặp lại nha.', 'Gửi cho người bạn đang nghĩ tới đi.',
+];
+// v: lần đổi cách kể. Độ dài các danh sách câu khác nhau nên rất lâu mới lặp lại nguyên một lời giải
+function tale(ds, v = 0) {
   const pos = SPREADS[ds.length], idx = ds.map((_, i) => i), by = f => idx.reduce((a, b) => f(scoreOf(ds[b]), scoreOf(ds[a])) ? b : a);
   // nhiều lá thì chỉ kể lá đầu, lá xấu nhất, lá tốt nhất và lá cuối
-  const keys = ds.length <= 4 ? idx : [...new Set([0, by((x, y) => x < y), by((x, y) => x > y), ds.length - 1])].sort((a, b) => a - b);
-  const seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[Math.floor(seed / k) % a.length];
-  const count = k => ds.filter(d => kindOf(scoreOf(d)) === k).length, [say, why] = SAY[kindOf(sumOf(ds))];
-  const story = keys.map(i => `${LEAD[pos[i]]}, mình thấy lá <b>${CARDS[ds[i].c].vi}${ds[i].r ? ' ngược' : ''}</b>. ${CARDS[ds[i].c].mean[ds[i].r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài')}`).join(' ');
+  const mids = idx.slice(1, -1), pickMid = k => mids[(v + k) % mids.length];
+  const keys = ds.length <= 4 ? idx : [...new Set([0, ...(v ? [pickMid(0), pickMid(mids.length >> 1)] : [by((x, y) => x < y), by((x, y) => x > y)]), ds.length - 1])].sort((a, b) => a - b);
+  const seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[(Math.floor(seed / k) + v) % a.length];
+  const count = k => ds.filter(d => kindOf(scoreOf(d)) === k).length, [say, whys] = SAY[kindOf(sumOf(ds))];
+  const intro = (p, name) => [`${LEAD[p]}, mình thấy lá ${name}.`, `Lá ${name} nằm ở chỗ ${POS[p][0].toLowerCase()}.`, `${LEAD[p]}, bài ra ${name}.`][v % 3];
+  const story = keys.map(i => `${intro(pos[i], `<b>${CARDS[ds[i].c].vi}${ds[i].r ? ' ngược' : ''}</b>`)} ${CARDS[ds[i].c].mean[ds[i].r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài')}`).join(' ');
   return `<div class="tale"><b>Giải tổng</b>
     <p>${of(HELLO, 1)} Bạn đang hỏi “${esc(question())}” đúng không? ${of(BARNUM, 3)}</p>
     <p>${story}</p>
-    <p>${ds.length > 1 ? `Cả trải bài có ${count('yes')} lá thuận, ${count('no')} lá nghịch${count('mid') ? `, ${count('mid')} lá lưng chừng` : ''}. ` : ''}Chốt lại, bài nói <b>${say}</b>. ${why} ${of(BYE, 9)}</p></div>`;
+    <p>${ds.length > 1 ? `Cả trải bài có ${count('yes')} lá thuận, ${count('no')} lá nghịch${count('mid') ? `, ${count('mid')} lá lưng chừng` : ''}. ` : ''}Chốt lại, bài nói <b>${say}</b>. ${of(whys, 5)} ${of(BYE, 9)}</p></div>`;
 }
 const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự ghép từ nghĩa các lá, không phải nguyên lời của Waite. Câu mở đầu, câu đoán tính cách và câu kết nói với ai cũng thấy đúng.</p>';
 
@@ -196,9 +207,10 @@ function renderReading() {
   $('reading').innerHTML = `<div class="group-header">Giải nghĩa</div><div class="quote">“${esc(question())}”</div>
     <div class="verdict">${verdictHTML(s)} <span class="muted small">tổng điểm ${signed(s)}</span></div>
     <p class="small">${overview(ds)}</p>
-    ${state.custom ? twoReaders(ds) + '<div class="group-header">Cộng điểm theo sách</div>' : ''}${tale(ds)}${TALE_NOTE}
+    ${state.custom ? twoReaders(ds) + '<div class="group-header">Cộng điểm theo sách</div>' : ''}<div id="tale">${tale(ds, state.tale)}</div><button type="button" id="retell">Giải kiểu khác</button>${TALE_NOTE}
     <button type="button" class="primary" id="to-proof">Xem câu hỏi này sụp đổ</button>
     ${ds.map((d, i) => { const p = POS[SPREADS[state.n][i]]; return `<article class="reading" id="r${i}">${readingHTML(d, `${i + 1}. ${p[0]}: ${p[1]}`)}</article>`; }).join('')}`;
+  $('retell').onclick = () => { $('tale').innerHTML = tale(ds, ++state.tale); };
   $('to-proof').onclick = () => { showTab('proof'); run(); };
 }
 
