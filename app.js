@@ -88,6 +88,41 @@ function overview(ds) {
   return `${{ yes: 'Các lá nghiêng về phía thuận.', no: 'Các lá nghiêng về phía nghịch.', mid: 'Hai phía ngang nhau, chưa ngã ngũ.' }[kindOf(sumOf(ds))]} Cộng điểm: ${terms}${ds.length > 1 ? ' = ' + signed(sumOf(ds)) : ''}.`;
 }
 
+// Giải tổng cả trải bài thành một lời kể. Câu mở và câu kết do trang tự viết, dùng cho ai cũng được; phần giữa lấy lời giải của chính các lá đã bốc.
+const LEAD = {
+  tq: 'Nhìn về quá khứ nè', ht: 'Còn hiện tại', tl: 'Sắp tới nha', tt: 'Vào thẳng chuyện bạn hỏi', tn: 'Cái đang cản bạn', lk: 'Vũ trụ khuyên bạn', kq: 'Và kết quả cuối cùng',
+  gr: 'Gốc rễ sâu xa', an: 'Có chuyện này bạn chưa biết', ng: 'Người xung quanh bạn', hs: 'Trong lòng bạn vừa mong vừa sợ', dm: 'Điểm mạnh của bạn', td: 'Vũ trụ nhắn bạn đúng một câu',
+};
+const HELLO = [
+  'Bạn đọc được những dòng này thì không phải ngẫu nhiên đâu nha.',
+  'Khoan đi đã, tin nhắn này dành riêng cho bạn đó.',
+  'Hít một hơi thật sâu nào, năng lượng của bạn hôm nay mạnh lắm.',
+];
+const BARNUM = [
+  'Mình cảm nhận bạn là người ngoài mặt thì ổn, nhưng trong lòng nghĩ nhiều lắm.',
+  'Dạo này bạn hay suy nghĩ về đêm, có chuyện chưa kể với ai đúng không?',
+  'Bạn cho đi nhiều mà ít khi được nhận lại tương xứng, mình thấy rõ luôn.',
+];
+const SAY = {
+  yes: ['CÓ', 'Năng lượng đang ủng hộ bạn, cứ tin vào trực giác của mình.'],
+  no: ['KHÔNG', 'Ít nhất là lúc này. Cái gì không thuộc về mình thì để nó đi, cái tốt hơn đang tới.'],
+  mid: ['CHƯA RÕ', 'Vũ trụ chưa muốn trả lời, bạn đợi thêm tín hiệu nha.'],
+};
+const BYE = ['Ai thấy đúng thì nói “nhận” để giữ năng lượng nha.', 'Đón vía này về nha cả nhà.', 'Lưu lại nha, 3 ngày nữa quay lại xem có đúng không.'];
+function tale(ds) {
+  const pos = SPREADS[ds.length], idx = ds.map((_, i) => i), by = f => idx.reduce((a, b) => f(scoreOf(ds[b]), scoreOf(ds[a])) ? b : a);
+  // nhiều lá thì chỉ kể lá đầu, lá xấu nhất, lá tốt nhất và lá cuối
+  const keys = ds.length <= 4 ? idx : [...new Set([0, by((x, y) => x < y), by((x, y) => x > y), ds.length - 1])].sort((a, b) => a - b);
+  const seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[Math.floor(seed / k) % a.length];
+  const count = k => ds.filter(d => kindOf(scoreOf(d)) === k).length, [say, why] = SAY[kindOf(sumOf(ds))];
+  const story = keys.map(i => `${LEAD[pos[i]]}, mình thấy lá <b>${CARDS[ds[i].c].vi}${ds[i].r ? ' ngược' : ''}</b>. ${CARDS[ds[i].c].mean[ds[i].r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài')}`).join(' ');
+  return `<div class="tale"><b>Giải tổng</b>
+    <p>${of(HELLO, 1)} Bạn đang hỏi “${esc(question())}” đúng không? ${of(BARNUM, 3)}</p>
+    <p>${story}</p>
+    <p>${ds.length > 1 ? `Cả trải bài có ${count('yes')} lá thuận, ${count('no')} lá nghịch${count('mid') ? `, ${count('mid')} lá lưng chừng` : ''}. ` : ''}Chốt lại, bài nói <b>${say}</b>. ${why} ${of(BYE, 9)}</p></div>`;
+}
+const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự ghép từ nghĩa các lá, không phải nguyên lời của Waite. Câu mở đầu, câu đoán tính cách và câu kết nói với ai cũng thấy đúng.</p>';
+
 function readingHTML(d, head) {
   const c = CARDS[d.c];
   return `${img(d, true)}<div>${head ? `<div class="muted">${head}</div>` : ''}<h3>${c.vi}${d.r ? ' (ngược)' : ''}</h3><div class="muted small">${label(d)} · ${NAME[kindOf(scoreOf(d))]} ${signed(scoreOf(d))}</div><p>${c.mean[d.r]}</p><p class="kw">Ý của Waite: ${c.kw[d.r]}.</p><details><summary>Nguyên văn tiếng Anh</summary><q lang="en">${esc(c.waite[d.r])}</q></details></div>`;
@@ -99,6 +134,7 @@ function renderReading() {
   $('reading').innerHTML = `<div class="group-header">Giải nghĩa</div><div class="quote">“${esc(question())}”</div>
     <div class="verdict">${verdictHTML(s)} <span class="muted small">tổng điểm ${signed(s)}</span></div>
     <p class="small">${overview(ds)}</p>
+    ${tale(ds)}${TALE_NOTE}
     <button type="button" class="primary" id="to-proof">Xem câu hỏi này sụp đổ</button>
     ${ds.map((d, i) => { const p = POS[SPREADS[state.n][i]]; return `<article class="reading" id="r${i}">${readingHTML(d, `${i + 1}. ${p[0]}: ${p[1]}`)}</article>`; }).join('')}`;
   $('to-proof').onclick = () => { showTab('proof'); run(); };
@@ -296,7 +332,7 @@ function renderProof() {
     <p>${my ? `Lần bốc của bạn ra <b>${NAME[kindOf(sumOf(my))].toLowerCase()}</b>, nhưng đó chỉ là 1 trong ${big(t.total)} trường hợp có khả năng ngang nhau. ` : ''}Mỗi trường hợp đều đọc được thành một câu trả lời nghe hợp lý. Bộ bài không chọn giữa chúng, việc xào bài mới chọn.</p>
     <p>Đổi sang câu hỏi khác, các con số trên giữ nguyên, vì công thức đếm không có chỗ nào chứa câu hỏi.</p></section>
     <section class="group" id="one-card" hidden></section>
-    <section class="group"><div class="group-header">Hai lời giải trái ngược</div><div id="pairs"></div><button type="button" id="more-pair">Cặp khác</button></section>
+    <section class="group"><div class="group-header">Hai lời giải trái ngược</div><p>Máy bốc thử hai lần cho cùng câu hỏi của bạn. Cả hai đều có thể xảy ra.</p><div id="pairs"></div><button type="button" id="more-pair">Cặp khác</button></section>
     <section class="group"><div class="group-header">Hỏi lại đúng câu đó 1.000 lần</div>
       <p>Bài có biết câu trả lời thì phải trả lời nhất quán, và câu hỏi ngược lại phải cho kết quả khác hẳn.</p>
       <label class="small" for="q-alt">Câu hỏi khác để so</label><textarea id="q-alt" rows="1" maxlength="160">Điều ngược lại mới đúng, phải không?</textarea>
@@ -305,9 +341,9 @@ function renderProof() {
   const pairs = () => {
     const get = k => { for (;;) { const d = drawCards(n, state.rev); if (kindOf(sumOf(d)) === k) return d; } };
     $('pairs').innerHTML = ['yes', 'no'].map(k => {
-      const ds = get(k), key = ds.reduce((a, b) => (k === 'yes' ? scoreOf(b) > scoreOf(a) : scoreOf(b) < scoreOf(a)) ? b : a);
-      return `<div class="pair"${k === 'no' ? ' style="margin-top:6px"' : ''}><div class="verdict">${verdictHTML(sumOf(ds))}</div><div class="cards">${ds.map(d => img(d, true)).join('')}</div><b>${label(key)}:</b> ${CARDS[key.c].mean[key.r]}</div>`;
-    }).join('');
+      const ds = get(k);
+      return `<div class="pair"${k === 'no' ? ' style="margin-top:6px"' : ''}><div class="verdict">${verdictHTML(sumOf(ds))}</div><div class="cards">${ds.map(d => img(d, true)).join('')}</div><p class="small">${overview(ds)}</p>${tale(ds)}</div>`;
+    }).join('') + TALE_NOTE;
   };
   pairs(); $('more-pair').onclick = pairs;
   $('ask').onclick = () => {
@@ -345,7 +381,7 @@ $('samples').onclick = e => { if (e.target.tagName === 'BUTTON') { $('question')
 function asked(from) {
   for (const id of ['question', 'question2']) if ($(id) !== from) $(id).value = from.value;
   renderHead();
-  const q = $('reading').querySelector('.quote'); if (q) q.textContent = `“${question()}”`;
+  if (state.done) renderReading();
   $('run').disabled = false; resetProof();
 }
 $('question').oninput = $('question2').oninput = e => asked(e.target);

@@ -269,6 +269,8 @@ textarea::placeholder { color: #999; }
 .reading img { width: 74px; border-radius: 4px; display: block; }
 .reading img.rev, .mini img.rev, .pair img.rev { transform: rotate(180deg); }
 .reading h3 { font-size: 14px; }
+.tale { background: #1a221a; border-left: 3px solid #7dff8a; padding: 8px 10px; font-size: 13px; line-height: 1.55; }
+.tale p { margin-top: 5px; }
 .reading .kw { color: #ffe14d; }
 .reading p { margin-top: 3px; }
 .reading q { color: #bbb; }
