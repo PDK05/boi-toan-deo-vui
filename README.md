@@ -6,7 +6,7 @@ Web bốc bài tarot 1–9 lá có câu hỏi và giải nghĩa, kèm một tab 
 
 ## Hai tab
 
-- **Bốc bài:** nhập câu hỏi, chọn số lá, tự chọn lá úp (hoặc bấm "Bốc hộ tôi"), đọc lời giải theo từng vị trí.
+- **Bốc bài:** nhập câu hỏi, chọn số lá, tự chọn lá úp (hoặc bấm "Bốc hộ tôi"), đọc lời giải theo từng vị trí. Cũng có thể tự chọn lại đúng những lá người khác vừa bốc để xem cùng một bộ bài được giải theo hai hướng trái nhau.
 - **Chứng minh ngẫu nhiên:** giữ nguyên câu hỏi, bày mọi kết quả có thể ra.
   - 1 lá: đủ 156 mặt bài (78 lá × xuôi/ngược).
   - 2 lá: ma trận 24.024 ô, mỗi ô là một trường hợp.

@@ -29,7 +29,7 @@ let dealTimer;
 function shuffle() {
   clearTimeout(dealTimer);
   state.deck = drawCards(78, state.rev); // thứ tự và chiều từng lá đã định xong trước khi người chơi chọn
-  state.picks = []; state.done = false;
+  state.picks = []; state.done = false; state.choosing = state.custom = false;
   $('reading').hidden = true;
   $('d-verdict').textContent = '-';
   $('auto').disabled = false;
@@ -39,6 +39,7 @@ function shuffle() {
 function renderHead() {
   $('d-q').textContent = question(); $('d-q').title = question();
   $('d-count').textContent = `${state.picks.length} / ${state.n} lá`;
+  if (state.choosing) return void ($('d-count').textContent = `${hand.length} lá`);
   const left = state.n - state.picks.length;
   $('d-stats').textContent = state.done ? 'Bấm vào một lá để tới lời giải của lá đó.' : left ? `Nghĩ về câu hỏi rồi chọn ${left} lá.` : 'Đang lật bài…';
   $('pos-list').textContent = SPREADS[state.n].map((p, i) => `${i + 1}. ${POS[p][0]}`).join('  ·  ');
@@ -47,7 +48,7 @@ function renderHead() {
 function renderFan() {
   const cols = narrow() ? 13 : 26, rows = 78 / cols;
   const w = `min(${narrow() ? 17 : 11}cqw, ${(100 / rows * 0.5833 * 0.9).toFixed(2)}cqh)`;
-  $('table').classList.remove('rows3');
+  $('table').classList.remove('rows3', 'picker');
   $('table').innerHTML = `<div class="fan" style="--w:${w}">` + state.deck.map((_, i) => {
     const col = i % cols, row = Math.floor(i / cols), k = state.picks.indexOf(i);
     return `<button type="button" data-i="${i}" class="${k >= 0 ? 'picked' : ''}" aria-label="Lá úp số ${i + 1}" style="left:calc((100% - var(--w)) * ${col / (cols - 1)});top:calc(${(row + 0.13) * 100 / rows}%)"><img src="img/back.svg" alt="">${k >= 0 ? `<span class="no">${k + 1}</span>` : ''}</button>`;
@@ -68,9 +69,50 @@ const drawn = () => state.picks.map(i => state.deck[i]);
 
 function renderSpread(open) {
   const n = state.n, per = narrow() ? Math.min(3, n) : n <= 5 ? n : Math.ceil(n / 2), rows = Math.ceil(n / per);
+  $('table').classList.remove('picker');
   $('table').classList.toggle('rows3', rows === 3);
   $('table').innerHTML = `<div class="spread"><div class="spread-grid" style="--cols:${per};--rows:${rows}">` + drawn().map((d, i) =>
     `<button type="button" class="slot ${open ? 'up' : ''}" data-r="${i}" title="${label(d)}"><span class="pos">${i + 1}. ${POS[SPREADS[n][i]][0]}</span><span class="flip"><img class="back" src="img/back.svg" alt=""><img class="front ${d.r ? 'rev' : ''}" src="img/${CARDS[d.c].id}.webp" alt="${label(d)}"></span><span class="name">${CARDS[d.c].vi}${d.r ? ' (ngược)' : ''}</span></button>`).join('') + '</div></div>';
+}
+
+/* Tự chọn lá: dựng lại đúng bộ bài người khác vừa bốc */
+let hand = [];
+function choose() {
+  shuffle();
+  state.choosing = true; hand = [];
+  $('table').classList.add('picker');
+  const cells = CARDS.map((c, i) => `<button type="button" data-p="${i}" title="${c.vi} (${c.en})" aria-label="${c.vi}"${c.id.slice(1) === '01' && c.id[0] !== 'm' ? ' style="grid-column-start:1"' : ''}><img src="img/s/${c.id}.webp" alt=""><span class="no"></span></button>`).join('');
+  $('table').innerHTML = `<div class="pick-bar"><span id="pick-msg"></span><button type="button" id="pick-clear">Bỏ hết</button><button type="button" class="primary" id="pick-go">Giải bộ này</button></div><div class="pick-area"><div class="pick-grid">${cells}</div></div>`;
+  paintHand('Chọn các lá theo đúng thứ tự người ta bốc, tối đa 9 lá.');
+  if (narrow()) $('table').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
+}
+function paintHand(msg) {
+  $('table').querySelectorAll('[data-p]').forEach(b => {
+    const k = hand.findIndex(d => d.c === +b.dataset.p);
+    b.classList.toggle('on', k >= 0); b.classList.toggle('rev', k >= 0 && !!hand[k].r);
+    b.setAttribute('aria-pressed', k >= 0); b.querySelector('.no').textContent = k < 0 ? '' : k + 1;
+  });
+  $('pick-msg').textContent = msg;
+  $('pick-go').disabled = $('pick-clear').disabled = !hand.length;
+  $('d-count').textContent = `${hand.length} lá`;
+  $('d-stats').textContent = 'Bấm một lần: lá xuôi. Bấm lần nữa: lá ngược. Bấm lần ba: bỏ chọn.';
+}
+function toggleHand(c) {
+  const k = hand.findIndex(d => d.c === c), name = CARDS[c].vi;
+  if (k < 0) {
+    if (hand.length === 9) return paintHand('Đã đủ 9 lá. Bỏ bớt một lá nếu muốn đổi.');
+    hand.push({ c, r: 0 }); paintHand(`Lá ${hand.length}: ${name}, xuôi`);
+  } else if (!hand[k].r) { hand[k].r = 1; paintHand(`Lá ${k + 1}: ${name}, ngược`); }
+  else { hand.splice(k, 1); paintHand(`Đã bỏ ${name}`); }
+}
+function useHand() {
+  state.n = hand.length;
+  if (hand.some(d => d.r)) state.rev = true;
+  state.deck = hand.slice(); state.picks = hand.map((_, i) => i);
+  state.choosing = false; state.custom = true;
+  $('auto').disabled = true; $('run').disabled = false;
+  syncControls(); resetProof(); deal();
+  if (narrow()) $('table').scrollIntoView({ block: 'start' });
 }
 
 function deal() {
@@ -123,6 +165,20 @@ function tale(ds) {
 }
 const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự ghép từ nghĩa các lá, không phải nguyên lời của Waite. Câu mở đầu, câu đoán tính cách và câu kết nói với ai cũng thấy đúng.</p>';
 
+// Cùng một bộ bài, hai người giải: mỗi người nhấn các lá hợp ý mình và lái các lá trái ý. side = 1 kể theo hướng tốt, -1 theo hướng xấu
+function spin(ds, side) {
+  const nm = d => `<b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b>`, mean = d => CARDS[d.c].mean[d.r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài');
+  const s = d => scoreOf(d) * side, by = ds.slice().sort((a, b) => s(b) - s(a));
+  const good = by.filter(d => s(d) > 0).slice(0, 2), mid = by.filter(d => s(d) === 0).slice(0, 1), bad = by.filter(d => s(d) < 0).slice(-1);
+  const up = side > 0, out = [up ? 'Ôi bộ này sáng nha, mình mừng cho bạn.' : 'Bộ này mình thấy lo cho bạn nha.'];
+  good.forEach((d, i) => out.push(`${i ? 'Thêm' : 'Nhìn'} lá ${nm(d)} ${i ? 'nữa' : 'là thấy liền'}. ${mean(d)}`));
+  mid.forEach(d => out.push(`Lá ${nm(d)} thì hiểu hai chiều được, nhưng đi với bộ này mình đọc theo chiều ${up ? 'tốt' : 'xấu'}.`));
+  bad.forEach(d => out.push(up ? `Còn lá ${nm(d)} nhìn ghê vậy thôi, nó chỉ nhắc bạn cẩn thận trên đường tới cái tốt.` : `Còn lá ${nm(d)} nhìn đẹp vậy chứ chỉ đẹp bề ngoài, dễ làm bạn chủ quan.`));
+  out.push(up ? 'Chốt lại là <b>CÓ</b> nha, cứ tin vào mình.' : 'Chốt lại là <b>KHÔNG</b> nha, đừng cố quá.');
+  return `<div class="pair"><div class="verdict"><span class="dot ${up ? 'yes' : 'no'}"></span>${up ? 'Người thứ nhất: Có' : 'Người thứ hai: Không'}</div><p>${out.join(' ')}</p></div>`;
+}
+const twoReaders = ds => `<div class="group-header">Cùng bộ này, hai người giải</div>${spin(ds, 1)}${spin(ds, -1)}<p class="muted small">Hai lời này do trang tự ghép từ đúng những lá bạn chọn. Khác nhau ở chỗ nhấn lá nào và lái lá nào, còn bài thì y hệt.</p>`;
+
 function readingHTML(d, head) {
   const c = CARDS[d.c];
   return `${img(d, true)}<div>${head ? `<div class="muted">${head}</div>` : ''}<h3>${c.vi}${d.r ? ' (ngược)' : ''}</h3><div class="muted small">${label(d)} · ${NAME[kindOf(scoreOf(d))]} ${signed(scoreOf(d))}</div><p>${c.mean[d.r]}</p><p class="kw">Ý của Waite: ${c.kw[d.r]}.</p><details><summary>Nguyên văn tiếng Anh</summary><q lang="en">${esc(c.waite[d.r])}</q></details></div>`;
@@ -134,7 +190,7 @@ function renderReading() {
   $('reading').innerHTML = `<div class="group-header">Giải nghĩa</div><div class="quote">“${esc(question())}”</div>
     <div class="verdict">${verdictHTML(s)} <span class="muted small">tổng điểm ${signed(s)}</span></div>
     <p class="small">${overview(ds)}</p>
-    ${tale(ds)}${TALE_NOTE}
+    ${state.custom ? twoReaders(ds) + '<div class="group-header">Cộng điểm theo sách</div>' : ''}${tale(ds)}${TALE_NOTE}
     <button type="button" class="primary" id="to-proof">Xem câu hỏi này sụp đổ</button>
     ${ds.map((d, i) => { const p = POS[SPREADS[state.n][i]]; return `<article class="reading" id="r${i}">${readingHTML(d, `${i + 1}. ${p[0]}: ${p[1]}`)}</article>`; }).join('')}`;
   $('to-proof').onclick = () => { showTab('proof'); run(); };
@@ -143,14 +199,19 @@ function renderReading() {
 $('table').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.i) return pick(+b.dataset.i);
+  if (b.dataset.p) return toggleHand(+b.dataset.p);
+  if (b.id === 'pick-clear') { hand = []; return paintHand('Đã bỏ hết, chọn lại từ đầu.'); }
+  if (b.id === 'pick-go') return useHand();
   const r = $('r' + b.dataset.r); if (!r) return;
   document.querySelectorAll('.reading.lit').forEach(x => x.classList.remove('lit'));
   r.classList.add('lit');
   r.scrollIntoView({ block: narrow() ? 'start' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
 };
 $('shuffle').onclick = shuffle;
+$('choose').onclick = choose;
 $('auto').onclick = () => {
   if (state.done) return;
+  if (state.choosing) shuffle();
   if (narrow()) $('table').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   const rest = state.deck.map((_, i) => i).filter(i => !state.picks.includes(i));
   while (state.picks.length < state.n) pick(rest.splice(randInt(rest.length), 1)[0]);
@@ -398,7 +459,7 @@ let rz, lastW = innerWidth;
 addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
   if (narrow() && innerWidth === lastW) return; // thanh địa chỉ điện thoại co giãn
   lastW = innerWidth;
-  if (state.done) renderSpread(true); else renderFan();
+  if (state.done) renderSpread(true); else if (!state.choosing) renderFan();
   if ($('view-proof').hidden) return;
   if (state.n === 1) layoutMinis(state.ran); else if (state.n === 2) sizeMatrix();
   if (state.ran) collapse(true);
