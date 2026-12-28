@@ -77,11 +77,17 @@ function renderSpread(open) {
 
 /* Tự chọn lá: dựng lại đúng bộ bài người khác vừa bốc */
 let hand = [];
+// Toạ độ trên bảng chọn: hàng A–F, cột 1–14. A, B là Ẩn chính; C–F là bốn bộ
+const ROWS = { A: 'Ẩn chính', B: 'Ẩn chính', C: 'Gậy', D: 'Cốc', E: 'Kiếm', F: 'Tiền' };
+const coord = i => i < 22 ? 'AB'[Math.floor(i / 14)] + (i % 14 + 1) : 'CDEF'[Math.floor((i - 22) / 14)] + ((i - 22) % 14 + 1);
 function choose() {
   shuffle();
   state.choosing = true; hand = [];
   $('table').classList.add('picker');
-  const cells = CARDS.map((c, i) => `<button type="button" data-p="${i}" title="${c.vi} (${c.en})" aria-label="${c.vi}"${c.id.slice(1) === '01' && c.id[0] !== 'm' ? ' style="grid-column-start:1"' : ''}><img src="img/s/${c.id}.webp" alt=""><span class="no"></span></button>`).join('');
+  const cells = '<span class="ax"></span>' + Array.from({ length: 14 }, (_, i) => `<span class="ax">${i + 1}</span>`).join('') + CARDS.map((c, i) => {
+    const at = coord(i), first = at.slice(1) === '1';
+    return `${first ? `<span class="ax side"><b>${at[0]}</b> ${ROWS[at[0]]}</span>` : ''}<button type="button" data-p="${i}" class="${first && c.id[0] !== 'm' ? 'first' : ''}" title="${at}: ${c.vi} (${c.en})" aria-label="${at}, ${c.vi}"><img src="img/s/${c.id}.webp" alt=""><span class="no"></span><span class="at">${at}</span></button>`;
+  }).join('');
   $('table').innerHTML = `<div class="pick-bar"><span id="pick-msg"></span><button type="button" id="pick-clear">Bỏ hết</button><button type="button" class="primary" id="pick-go">Giải bộ này</button></div><div class="pick-area"><div class="pick-grid">${cells}</div></div>`;
   paintHand('Chọn các lá theo đúng thứ tự người ta bốc, tối đa 9 lá.');
   if (narrow()) $('table').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
@@ -98,11 +104,11 @@ function paintHand(msg) {
   $('d-stats').textContent = 'Bấm một lần: lá xuôi. Bấm lần nữa: lá ngược. Bấm lần ba: bỏ chọn.';
 }
 function toggleHand(c) {
-  const k = hand.findIndex(d => d.c === c), name = CARDS[c].vi;
+  const k = hand.findIndex(d => d.c === c), name = `${coord(c)}, ${CARDS[c].vi}`;
   if (k < 0) {
     if (hand.length === 9) return paintHand('Đã đủ 9 lá. Bỏ bớt một lá nếu muốn đổi.');
-    hand.push({ c, r: 0 }); paintHand(`Lá ${hand.length}: ${name}, xuôi`);
-  } else if (!hand[k].r) { hand[k].r = 1; paintHand(`Lá ${k + 1}: ${name}, ngược`); }
+    hand.push({ c, r: 0 }); paintHand(`Lá ${hand.length}: ${name} (xuôi)`);
+  } else if (!hand[k].r) { hand[k].r = 1; paintHand(`Lá ${k + 1}: ${name} (ngược)`); }
   else { hand.splice(k, 1); paintHand(`Đã bỏ ${name}`); }
 }
 function useHand() {
