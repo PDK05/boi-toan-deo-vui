@@ -1,6 +1,6 @@
 # Bói toán đéo vui
 
-Web bốc bài tarot 1–9 lá có câu hỏi và giải nghĩa, kèm một tab bốc **tất cả** trường hợp cùng lúc để thấy lá bài không hề biết bạn hỏi gì.
+Web bốc bài tarot 1–9 lá có câu hỏi và giải nghĩa, kèm một tab bốc **tất cả** trường hợp cùng lúc để thấy lá bài đéo biết bạn hỏi gì.
 
 **Xem trang:** https://pdk05.github.io/boi-toan-deo-vui/
 
