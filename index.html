@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bói toán đéo vui</title>
+  <meta name="description" content="Bốc 1 đến 9 lá tarot, đọc lời giải, rồi xem mọi kết quả có thể xảy ra cùng lúc cho đúng câu hỏi đó.">
+  <link rel="icon" href="img/back.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <header class="site-header">
+    <h1 class="brand">Bói toán đéo vui</h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="draw">Bốc bài</button>
+      <button class="tab" data-tab="proof">Chứng minh ngẫu nhiên</button>
+    </nav>
+    <span class="header-note">78 lá Rider–Waite–Smith, 1909</span>
+  </header>
+
+  <main class="app-container" id="view-draw">
+    <div class="left-panel">
+      <div class="top-bar">
+        <div class="info-item wide"><span class="label">Câu hỏi</span><span class="value" id="d-q">-</span></div>
+        <div class="info-item"><span class="label">Đã bốc</span><span class="value" id="d-count">-</span></div>
+        <div class="info-item"><span class="label">Kết quả</span><span class="value" id="d-verdict">-</span></div>
+      </div>
+      <div class="sky-wrapper table" id="table"></div>
+      <div class="bottom-stats" id="d-stats" aria-live="polite"></div>
+    </div>
+    <div class="right-panel" id="draw-panel">
+      <section class="group">
+        <label class="group-header" for="question">Câu hỏi của bạn</label>
+        <textarea id="question" rows="2" maxlength="160" placeholder="Ví dụ: Người đó có thích tôi không?"></textarea>
+        <div class="chips" id="samples"></div>
+        <div class="row"><label for="topic">Giải nghĩa theo hướng</label>
+          <select id="topic"><option value="">Chung</option><option value="love">Tình cảm</option><option value="work">Công việc, tiền bạc</option></select></div>
+      </section>
+      <section class="group">
+        <div class="group-header">Số lá</div>
+        <div class="counts" data-counts></div>
+        <div class="muted small" id="pos-list"></div>
+        <label class="check-row"><input type="checkbox" data-rev checked> Có lá ngược</label>
+      </section>
+      <button type="button" class="primary" id="auto">Bốc hộ tôi</button>
+      <button type="button" id="shuffle" class="late">Xào lại bài</button>
+      <section class="group late" id="reading" hidden></section>
+      <div class="muted small late">Chỉ để giải trí. Chuyện sức khỏe, pháp lý hay tiền bạc thì hỏi người có chuyên môn.</div>
+    </div>
+  </main>
+
+  <main class="app-container" id="view-proof" hidden>
+    <div class="left-panel">
+      <div class="top-bar">
+        <div class="info-item"><span class="label">Số trường hợp</span><span class="value" id="p-total">-</span></div>
+        <div class="info-item"><span class="label">Trả lời thuận</span><span class="value" id="p-yes">?</span></div>
+        <div class="info-item"><span class="label">Trả lời nghịch</span><span class="value" id="p-no">?</span></div>
+      </div>
+      <div class="sky-wrapper table stage" id="stage">
+        <div class="stage-q"><div class="q" id="stage-q"></div><div class="after" id="after"></div></div>
+        <div class="plot" id="plot"></div>
+        <div class="rubble"></div>
+      </div>
+      <div class="bottom-stats" id="p-stats" aria-live="polite"></div>
+    </div>
+    <div class="right-panel proof">
+      <section class="group">
+        <label class="group-header" for="question2">Câu hỏi đem ra thử</label>
+        <textarea id="question2" rows="2" maxlength="160" placeholder="Ví dụ: Người đó có thích tôi không?"></textarea>
+        <div class="muted small">Số lá mỗi lần bốc</div>
+        <div class="counts" data-counts></div>
+        <label class="check-row"><input type="checkbox" data-rev checked> Có lá ngược</label>
+        <button type="button" class="primary" id="run">Bốc tất cả cùng lúc</button>
+      </section>
+      <div id="proof-out" class="late" hidden></div>
+      <section class="group late">
+        <div class="group-header">Chứng minh này nói được gì</div>
+        <ul>
+          <li><b>Nói được:</b> bài xào đều thì xác suất ra từng lá không phụ thuộc câu hỏi. Lời đáp vì thế không mang thông tin nào về chuyện bạn hỏi.</li>
+          <li><b>Không nói được:</b> trang này xào bằng bộ sinh số ngẫu nhiên của trình duyệt, nên nó ngẫu nhiên từ thiết kế. Nó không phải thí nghiệm trên một thầy bói hay bộ bài giấy cụ thể.</li>
+          <li><b>Điểm thuận, nghịch</b> của từng lá do người làm trang chấm từ −2 đến +2 theo cách đọc phổ biến. Chấm khác đi thì tỷ lệ đổi, nhưng tỷ lệ đó vẫn giống nhau cho mọi câu hỏi.</li>
+          <li><b>Vì sao vẫn thấy đúng?</b> Lời giải đủ chung để ai cũng thấy mình trong đó. Tâm lý học gọi đây là <a href="https://en.wikipedia.org/wiki/Barnum_effect" target="_blank" rel="noopener">hiệu ứng Barnum (Forer)</a>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+  <script src="cards.js?v=3"></script>
+  <script src="engine.js?v=3"></script>
+  <script src="app.js?v=3"></script>
+</body>
+</html>
