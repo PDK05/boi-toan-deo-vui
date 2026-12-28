@@ -74,7 +74,7 @@ const ASK = {
 };
 // Đoán chủ đề từ câu chữ, chỉ để chọn câu hỏi thêm. Không ảnh hưởng lá bài hay điểm.
 const TOPIC_WORDS = {
-  love: ['thích', 'yêu', 'crush', 'cưới', 'chồng', 'vợ', 'hẹn hò', 'chia tay', 'người đó', 'người ấy', 'người cũ', 'tình cảm', 'tình duyên', 'độc thân'],
+  love: ['thích', 'yêu', 'crush', 'cưới', 'chồng', 'vợ', 'hẹn hò', 'chia tay', 'người đó', 'người ấy', 'người cũ', 'tình cảm', 'tình duyên', 'độc thân', 'thương', 'nhớ tôi', 'nhớ mình'],
   study: ['thi', 'đỗ', 'đậu', 'học', 'trường', 'điểm', 'bằng cấp', 'tốt nghiệp'],
   work: ['việc', 'sếp', 'công ty', 'đồng nghiệp', 'phỏng vấn', 'thăng chức', 'sự nghiệp'],
   money: ['giàu', 'tiền', 'nợ', 'lương', 'đầu tư', 'buôn bán', 'kinh doanh', 'trúng số', 'mua nhà'],

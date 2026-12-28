@@ -44,6 +44,21 @@ const TELL = {
   end: { yes: ['Nên hỏi có hay không thì {a} nghiêng về <b>CÓ</b> nha.', 'Tóm lại là <b>CÓ</b>, mà phải từ từ nha.'], no: ['Nên hỏi có hay không thì {a} nghiêng về <b>KHÔNG</b> nha.', 'Tóm lại lúc này là <b>KHÔNG</b> nha, em đừng buồn.'], mid: ['Nên hỏi có hay không thì {a} thấy <b>CHƯA RÕ</b> nha.', 'Tóm lại là <b>CHƯA RÕ</b>, bữa sau hỏi lại {a} xem cho.'] },
   bye: ['Rồi, bạn tiếp theo nha.', 'Ai hữu duyên thì để lại câu hỏi, {a} xem sau nha.', 'Thấy đúng thì nói {a} một tiếng nha.', 'Còn gì em hỏi thêm, không thì {a} qua bạn khác nha.', 'Ai cần gấp thì nhắn riêng {a} nha.', 'Mấy bạn khác đợi chút, {a} xem lần lượt nha.', 'Vậy ha, chúc em may mắn.'],
 };
+// Câu chốt trả lời thẳng vào câu hỏi: "Kỳ thi này tôi có đỗ không?" thành "Kỳ thi này em KHÔNG đỗ".
+const HAVE = /^(người yêu|người thứ|ai|gì|tiền|con|bầu|thai|việc|cơ hội|lộc|duyên|tin|kết quả|bạn|nhà|xe|bồ|vợ|chồng|quà|thưởng|học bổng|tình cảm|thể|một|nhiều)(?![\p{L}])/iu; // sau "có" là danh từ thì phủ định là "không có"
+const WH = /(?<!\p{L})(khi nào|bao giờ|bao lâu|bao nhiêu|mấy|ai|gì|sao|thế nào|ra sao|đâu|nào)(?!\p{L})/iu;
+function endLine(q, kind, i) {
+  const s = q.normalize('NFC').trim().replace(/[?!.\s]+$/, '').replace(/(?<!\p{L})(tôi|tui|tớ|mình|tao)(?!\p{L})/giu, (m, w, at) => at ? 'em' : 'Em');
+  const m = s.match(/^(.+?)\s+có\s+(.+?)\s+(?:không|ko|hông|hem|k)(?:\s+(?:nhỉ|ạ|vậy|ta|nha|bạn|anh|chị))?$/iu);
+  if (m) {
+    const [subj, pred] = [esc(m[1]), esc(m[2])];
+    if (kind === 'yes') { const yes = /^nên /i.test(pred) ? `${subj} <b>NÊN</b> ${pred.slice(4)}` : `${subj} <b>CÓ</b> ${pred}`; return [`Tóm lại nha: ${yes}.`, `{a} chốt luôn: ${yes}, mà phải từ từ nha.`][i % 2]; }
+    if (kind === 'no') { const neg = `${subj} <b>KHÔNG</b> ${HAVE.test(m[2]) ? 'có ' : ''}${pred}`.replace('</b> có thể', '</b> thể'); return [`Tóm lại nha: ${neg}. Em đừng buồn.`, `{a} chốt luôn: ${neg}, ít nhất là lúc này.`][i % 2]; }
+    return [`Tóm lại nha: ${subj} có ${pred} hay không thì {a} thấy <b>CHƯA RÕ</b>.`, `Còn ${subj[0].toLowerCase() + subj.slice(1)} có ${pred} hay không thì <b>CHƯA RÕ</b>, bữa sau hỏi lại {a} xem cho.`][i % 2];
+  }
+  if (WH.test(s)) return { yes: 'Câu này không trả lời có hay không được, nhưng {a} thấy chiều hướng <b>TỐT</b> nha.', no: 'Câu này không trả lời có hay không được, nhưng {a} thấy chiều hướng <b>CHƯA TỐT</b> nha.', mid: 'Câu này không trả lời có hay không được, mà bài cũng <b>CHƯA RÕ</b> nha.' }[kind];
+  return TELL.end[kind][i % TELL.end[kind].length];
+}
 const personaOf = (ds, v) => ['anh', 'chị'][(ds.reduce((t, d) => t + d.c * 2 + d.r, 0) + v) % 2];
 const asPersona = (t, a) => t.replace(/(^|[.!?] )\{a\}/g, (m, x) => x + a[0].toUpperCase() + a.slice(1)).replace(/\{a\}/g, a);
 // v: lần đổi cách kể
@@ -55,6 +70,6 @@ function tellStory(ds, q, v) {
   const body = n === 1
     ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.`]
     : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.`];
-  const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${of(TELL.end[kindOf(sumOf(ds))], 6)} ${of(TELL.bye, 9)}`];
+  const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${endLine(q, kindOf(sumOf(ds)), Math.floor(seed / 6) + v)} ${of(TELL.bye, 9)}`];
   return text.map(t => `<p>${asPersona(t, a)}</p>`).join('');
 }

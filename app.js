@@ -170,8 +170,7 @@ function talkHTML(ds) {
     return line('bot', say(x.q)) + line('user', x.ans) + line('bot', `${say(x.react)} Vì vậy lá <b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b> mới ra ở chỗ ${p}.`);
   });
   if (t.shown === t.list.length) {
-    const end = TELL.end[kindOf(sumOf(ds))];
-    out.push(line('bot', say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${end[state.tale % end.length]} Muốn rõ hơn thì phải xem riêng nha.`)));
+    out.push(line('bot', say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
   }
   return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời là ngẫu nhiên. Người hỏi đáp kiểu nào thì người bói cũng nói là bài đã báo trước.</p>`;
 }
@@ -196,7 +195,7 @@ function spin(ds, side) {
   good.forEach((d, i) => out.push(`${i ? 'Thêm' : 'Nhìn'} lá ${nm(d)} ${i ? 'nữa' : 'là thấy liền'}. ${mean(d)}`));
   mid.forEach(d => out.push(`Lá ${nm(d)} thì hiểu hai chiều được, nhưng đi với bộ này mình đọc theo chiều ${up ? 'tốt' : 'xấu'}.`));
   bad.forEach(d => out.push(up ? `Còn lá ${nm(d)} nhìn ghê vậy thôi, nó chỉ nhắc bạn cẩn thận trên đường tới cái tốt.` : `Còn lá ${nm(d)} nhìn đẹp vậy chứ chỉ đẹp bề ngoài, dễ làm bạn chủ quan.`));
-  out.push(up ? 'Chốt lại là <b>CÓ</b> nha, cứ tin vào mình.' : 'Chốt lại là <b>KHÔNG</b> nha, đừng cố quá.');
+  out.push(asPersona(endLine(question(), up ? 'yes' : 'no', 0), 'mình'));
   return `<div class="pair"><div class="verdict"><span class="dot ${up ? 'yes' : 'no'}"></span>${up ? 'Người thứ nhất: Có' : 'Người thứ hai: Không'}</div><p>${out.join(' ')}</p></div>`;
 }
 const twoReaders = ds => `<div class="group-header">Cùng bộ này, hai người giải</div>${spin(ds, 1)}${spin(ds, -1)}<p class="muted small">Hai lời này do trang tự ghép từ đúng những lá bạn chọn. Khác nhau ở chỗ nhấn lá nào và lái lá nào, còn bài thì y hệt.</p>`;
