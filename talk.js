@@ -2,73 +2,73 @@
 // Mỗi câu: q là người bói hỏi; a là các cặp [người hỏi đáp, người bói xoay theo]. Đáp kiểu nào người bói cũng nói là bài đã báo trước.
 const ASK = {
   love: [
-    { q: 'Cho mình hỏi chút, hai bạn đang quen nhau hay mới để ý thôi?', a: [
-      ['Dạ mới để ý thôi ạ.', 'Đó, mình biết ngay, năng lượng hai bên còn dè chừng lắm.'],
+    { q: 'Cho {a} hỏi chút, hai đứa đang quen nhau hay mới để ý thôi?', a: [
+      ['Dạ mới để ý thôi ạ.', 'Đó, {a} biết ngay, năng lượng hai bên còn dè chừng lắm.'],
       ['Tụi em quen được một thời gian rồi.', 'Đúng rồi, nên bài mới nặng chuyện cũ vậy đó.'],
-      ['Tụi em chia tay rồi ạ.', 'Thấy chưa, từ nãy mình đã cảm được một sợi dây chưa cắt hẳn.']] },
-    { q: 'Dạo này người đó có nhắn cho bạn không, hay im im?', a: [
+      ['Tụi em chia tay rồi ạ.', 'Thấy chưa, từ nãy {a} đã cảm được một sợi dây chưa cắt hẳn.']] },
+    { q: 'Dạo này người đó có nhắn cho em không, hay im im?', a: [
       ['Có nhắn mà trả lời chậm lắm ạ.', 'Chậm là vì trong lòng người ta đang rối, bài báo rõ luôn.'],
-      ['Im luôn ạ.', 'Im lặng cũng là một câu trả lời đó bạn.'],
+      ['Im luôn ạ.', 'Im lặng cũng là một câu trả lời đó em.'],
       ['Ngày nào cũng nhắn ạ.', 'Vậy là có để tâm, nhưng để tâm tới đâu thì phải nhìn lá này nè.']] },
-    { q: 'Có người thứ ba nào quanh chuyện này không bạn?', a: [
-      ['Hình như có ạ.', 'Mình không muốn nói đâu, mà bài cũng hiện một bóng người nữa.'],
-      ['Dạ không có.', 'Có thể bạn chưa biết thôi, hoặc người thứ ba ở đây là gia đình, là công việc.'],
-      ['Em không chắc nữa.', 'Cái không chắc của bạn chính là trực giác đang nhắc đó.']] },
+    { q: 'Có người thứ ba nào quanh chuyện này không em?', a: [
+      ['Hình như có ạ.', '{a} không muốn nói đâu, mà bài cũng hiện một bóng người nữa.'],
+      ['Dạ không có.', 'Có thể em chưa biết thôi, hoặc người thứ ba ở đây là gia đình, là công việc.'],
+      ['Em không chắc nữa.', 'Cái không chắc của em chính là trực giác đang nhắc đó.']] },
   ],
   work: [
-    { q: 'Bạn đang đi làm hay đang tính chuyển chỗ?', a: [
-      ['Em đang làm mà chán quá ạ.', 'Đúng rồi, năng lượng của bạn ở chỗ đó cạn rồi.'],
+    { q: 'Em đang đi làm hay đang tính chuyển chỗ?', a: [
+      ['Em đang làm mà chán quá ạ.', 'Đúng rồi, năng lượng của em ở chỗ đó cạn rồi.'],
       ['Em đang tìm việc mới.', 'Hèn gì bài cứ động, không lá nào chịu đứng yên.'],
-      ['Em vẫn thấy ổn ạ.', 'Ổn bên ngoài thôi, bên trong bạn đang hỏi mình có nên ở lại không.']] },
-    { q: 'Trên chỗ làm có ai làm khó bạn không?', a: [
-      ['Có ạ, sếp em.', 'Mình thấy một người có quyền đè lên bạn, đúng người đó luôn.'],
-      ['Có một đồng nghiệp ạ.', 'Đó, người cười trước mặt bạn đó, để ý nha.'],
-      ['Dạ không, ai cũng tốt.', 'Vậy thì người làm khó bạn lại chính là bạn đó.']] },
-    { q: 'Bạn còn giữ lại vì tiền hay vì tiếc công?', a: [
-      ['Vì tiền ạ.', 'Mình hiểu, nên bài mới kéo bạn về chuyện thực tế.'],
-      ['Tiếc công thôi ạ.', 'Bạn là người nặng tình mà, đi đâu cũng vậy.'],
+      ['Em vẫn thấy ổn ạ.', 'Ổn bên ngoài thôi, bên trong em đang hỏi có nên ở lại không.']] },
+    { q: 'Trên chỗ làm có ai làm khó em không?', a: [
+      ['Có ạ, sếp em.', '{a} thấy một người có quyền đè lên em, đúng người đó luôn.'],
+      ['Có một đồng nghiệp ạ.', 'Đó, người cười trước mặt em đó, để ý nha.'],
+      ['Dạ không, ai cũng tốt.', 'Vậy thì người làm khó em lại chính là em đó.']] },
+    { q: 'Em còn giữ lại vì tiền hay vì tiếc công?', a: [
+      ['Vì tiền ạ.', '{a} hiểu, nên bài mới kéo em về chuyện thực tế.'],
+      ['Tiếc công thôi ạ.', 'Em là người nặng tình mà, đi đâu cũng vậy.'],
       ['Cả hai luôn ạ.', 'Bởi vậy trong bài mới có hai luồng kéo nhau.']] },
   ],
   study: [
-    { q: 'Bạn ôn tới đâu rồi, nói thật mình nghe nào?', a: [
-      ['Em ôn gần xong rồi ạ.', 'Mình cảm được sự cố gắng đó, bài có ghi nhận.'],
+    { q: 'Em ôn tới đâu rồi, nói thật {a} nghe nào?', a: [
+      ['Em ôn gần xong rồi ạ.', '{a} cảm được sự cố gắng đó, bài có ghi nhận.'],
       ['Em mới ôn được một nửa.', 'Đúng rồi, bài báo còn một khoảng trống chưa lấp.'],
       ['Em chưa ôn gì hết ạ.', 'Biết ngay mà, nên năng lượng mới lơ lửng vậy.']] },
-    { q: 'Có môn nào làm bạn lo nhất không?', a: [
+    { q: 'Có môn nào làm em lo nhất không?', a: [
       ['Có một môn em rất sợ ạ.', 'Đó, đúng cái môn mà bài đang chỉ vào.'],
-      ['Môn nào em cũng lo.', 'Bạn lo nhiều hơn cần thiết đó, bài thấy hết.'],
+      ['Môn nào em cũng lo.', 'Em lo nhiều hơn cần thiết đó, bài thấy hết.'],
       ['Em không lo lắm.', 'Coi chừng, chủ quan cũng là một dạng trở ngại nha.']] },
-    { q: 'Người nhà có đặt kỳ vọng vào bạn không?', a: [
-      ['Có, nhiều lắm ạ.', 'Mình thấy vai bạn nặng lắm, không phải nặng vì bài vở đâu.'],
-      ['Dạ không, tự em thôi.', 'Người ép bạn nhất là chính bạn, mình cảm được liền.'],
+    { q: 'Người nhà có đặt kỳ vọng vào em không?', a: [
+      ['Có, nhiều lắm ạ.', '{a} thấy vai em nặng lắm, không phải nặng vì bài vở đâu.'],
+      ['Dạ không, tự em thôi.', 'Người ép em nhất là chính em, {a} cảm được liền.'],
       ['Nhà em không nói gì ạ.', 'Không nói mới là áp lực đó.']] },
   ],
   money: [
-    { q: 'Bạn đang tính làm ăn gì, hay chỉ hỏi chung thôi?', a: [
-      ['Em đang tính buôn bán nhỏ ạ.', 'Đúng rồi, mình thấy có dòng tiền muốn mở ra.'],
-      ['Em chỉ đi làm lĩnh lương thôi.', 'Vậy lộc của bạn đi đường chậm mà chắc.'],
+    { q: 'Em đang tính làm ăn gì, hay chỉ hỏi chung thôi?', a: [
+      ['Em đang tính buôn bán nhỏ ạ.', 'Đúng rồi, {a} thấy có dòng tiền muốn mở ra.'],
+      ['Em chỉ đi làm lĩnh lương thôi.', 'Vậy lộc của em đi đường chậm mà chắc.'],
       ['Em hỏi chung thôi ạ.', 'Hỏi chung mà ra bộ này là không phải tình cờ đâu.']] },
     { q: 'Dạo này tiền vào rồi có giữ được không?', a: [
-      ['Vào bao nhiêu ra bấy nhiêu ạ.', 'Đó, bài báo có chỗ rò, bạn để ý lại nha.'],
-      ['Em cũng để dành được chút.', 'Bạn khéo giữ, nhưng coi chừng một khoản bất ngờ.'],
-      ['Em đang nợ ạ.', 'Mình thấy cái gánh đó ngay từ lá đầu rồi.']] },
-    { q: 'Có ai đang mượn tiền hay rủ bạn góp vốn không?', a: [
+      ['Vào bao nhiêu ra bấy nhiêu ạ.', 'Đó, bài báo có chỗ rò, em để ý lại nha.'],
+      ['Em cũng để dành được chút.', 'Em khéo giữ, nhưng coi chừng một khoản bất ngờ.'],
+      ['Em đang nợ ạ.', '{a} thấy cái gánh đó ngay từ lá đầu rồi.']] },
+    { q: 'Có ai đang mượn tiền hay rủ em góp vốn không?', a: [
       ['Có ạ, một người bạn.', 'Người đó xuất hiện trong bài đó, từ từ hãy gật đầu.'],
-      ['Dạ không.', 'Sắp có đó, lúc đó nhớ lời mình nói hôm nay nha.'],
+      ['Dạ không.', 'Sắp có đó, lúc đó nhớ lời {a} nói hôm nay nha.'],
       ['Người nhà em mượn ạ.', 'Bởi vậy bài mới lẫn chuyện tiền với chuyện tình.']] },
   ],
   life: [
-    { q: 'Chuyện này kéo dài lâu chưa bạn?', a: [
+    { q: 'Chuyện này kéo dài lâu chưa em?', a: [
       ['Lâu rồi ạ, cả năm nay.', 'Đúng rồi, cái mệt này không phải mới hôm qua.'],
       ['Mới gần đây thôi ạ.', 'Mới lộ ra thôi, chứ gốc của nó có từ trước rồi.'],
-      ['Em cũng không nhớ nữa.', 'Vì bạn quen chịu đựng nên không đếm nữa đó.']] },
-    { q: 'Bạn kể chuyện này với ai chưa?', a: [
-      ['Chưa ạ, chị là người đầu tiên.', 'Mình biết, bạn hay giữ trong lòng lắm.'],
-      ['Em kể với bạn thân rồi.', 'Kể rồi mà vẫn còn một phần bạn giấu lại, đúng không?'],
-      ['Kể mà không ai hiểu ạ.', 'Người như bạn thì ít ai hiểu hết được.']] },
-    { q: 'Tối bạn ngủ được không?', a: [
-      ['Em hay thức khuya ạ.', 'Đó, đầu bạn không chịu nghỉ, năng lượng báo rõ lắm.'],
-      ['Em ngủ bình thường ạ.', 'Ngủ được mà dậy vẫn thấy mệt, bạn để ý coi.'],
+      ['Em cũng không nhớ nữa.', 'Vì em quen chịu đựng nên không đếm nữa đó.']] },
+    { q: 'Em kể chuyện này với ai chưa?', a: [
+      ['Chưa ạ, giờ em mới kể.', '{a} biết, em hay giữ trong lòng lắm.'],
+      ['Em kể với bạn thân rồi.', 'Kể rồi mà vẫn còn một phần em giấu lại, đúng không?'],
+      ['Kể mà không ai hiểu ạ.', 'Người như em thì ít ai hiểu hết được.']] },
+    { q: 'Tối em ngủ được không?', a: [
+      ['Em hay thức khuya ạ.', 'Đó, đầu em không chịu nghỉ, năng lượng báo rõ lắm.'],
+      ['Em ngủ bình thường ạ.', 'Ngủ được mà dậy vẫn thấy mệt, em để ý coi.'],
       ['Lúc được lúc không ạ.', 'Y như bộ bài này, lúc lên lúc xuống.']] },
   ],
 };
