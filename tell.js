@@ -1,48 +1,39 @@
-// Lời giải tổng theo mạch nói của người bói online: nhắc lại câu hỏi, chuyện lúc đầu, "nhưng mà" bây giờ, đoán tính, "tại vì", sắp tới, lời khuyên, rồi qua người khác.
-// Câu do trang tự viết. {a} là cách xưng của người bói (anh / chị). yes, mid, no theo điểm của lá đầu, các lá giữa, lá cuối.
+// Lời giải tổng, giọng "anh" (kiểu Nam). Nội dung từng đoạn là nghĩa lá theo chủ đề (means.js); ở đây chỉ có câu dẫn.
+// Câu do trang tự viết. {a} là cách xưng của người bói.
 const TELL = {
-  love: {
-    past: { yes: ['hồi đầu á, hai bên có cảm tình thiệt, nói chuyện là thấy hợp liền', 'thời gian đầu người ta để ý em nhiều hơn em nghĩ đó'], mid: ['lúc đầu hai bên cũng bình thường thôi, chưa ai dám nói gì', 'ban đầu là kiểu có cảm giác mà không ai chịu nói ra trước'], no: ['ngay từ đầu chuyện này đã có khoảng cách rồi', 'hồi đầu em là người cố nhiều hơn, bên kia thì hời hợt'] },
-    now: { yes: ['bây giờ thì người ta vẫn còn nghĩ tới em, không phải không có gì đâu', 'hiện tại năng lượng hai bên đang kéo lại gần nhau'], mid: ['dạo này thì cứ lửng lơ, lúc gần lúc xa', 'hiện tại là kiểu nói cũng được mà không nói cũng xong'], no: ['thời gian này nguội đi nhiều, nói chuyện dễ cấn nhau', 'dạo này người ta có chuyện giữ trong lòng, không kể cho em'] },
-    next: { yes: ['sắp tới sẽ có một lần nói chuyện rõ ràng, nghiêng về tốt', 'thời gian tới có tín hiệu từ bên kia, em để ý điện thoại'], mid: ['sắp tới chưa có gì rõ, còn phải chờ', 'thời gian tới vẫn vậy thôi, chưa ai chịu bước trước'], no: ['sắp tới dễ giận nhau vì chuyện nhỏ, nhịn nhau một chút là qua', 'thời gian tới hai bên cần khoảng lặng, đừng ép quá'] },
-    tip: ['Có gì hai bên nên ngồi xuống nói với nhau, đừng đoán', 'Em đừng chạy theo tình cảm quá, lo cho mình trước'],
+  tip: {
+    love: ['Có gì hai bên nên ngồi xuống nói với nhau, đừng đoán', 'Em đừng chạy theo tình cảm quá, lo cho mình trước', 'Em cứ để tự nhiên, càng ép càng xa', 'Em nói thật lòng một lần đi, rồi tính tiếp', 'Em để ý việc người ta làm, đừng nghe mỗi lời nói'],
+    work: ['Em tính cho kỹ rồi hãy quyết, đừng quyết lúc đang bực', 'Em cứ nâng tay nghề lên, còn lại để nó tự tới', 'Em bớt ôm việc của người khác lại', 'Có gì em nói thẳng với cấp trên, đừng để dồn', 'Em chuẩn bị sẵn một đường lui cho chắc'],
+    study: ['Em coi lại mấy phần mình hay né á', 'Em ngủ cho đủ, đừng thức dồn mấy ngày cuối', 'Em làm thử đề cũ coi hụt chỗ nào', 'Em học ít mà đều, đừng học dồn', 'Chỗ nào không hiểu thì hỏi liền, đừng để đó'],
+    money: ['Em giữ tiền cho chặt, ai rủ gì cũng từ từ', 'Em ghi lại coi tiền đi đâu, vậy là đỡ liền', 'Chuyện tiền thì giấy trắng mực đen cho rõ', 'Em để riêng một khoản, đừng đụng tới', 'Khoan vay mượn thêm, gỡ từng khoản đã'],
+    life: ['Em cứ lo cho mình trước, chuyện khác tính sau', 'Có gì em nói ra với người mình tin, đừng ôm một mình', 'Em làm từng việc một thôi', 'Em nghỉ một bữa đi, rồi hãy nghĩ tiếp', 'Chuyện nào chưa gấp thì để đó đã'],
   },
-  work: {
-    past: { yes: ['hồi mới vô em làm hăng lắm, cũng được người ta nhìn nhận', 'thời gian đầu công việc đi khá thuận'], mid: ['lúc đầu em chọn chỗ này cũng chưa chắc lắm', 'ban đầu là kiểu cứ làm thử coi sao'], no: ['hồi đầu chỗ này chưa hợp với em lắm', 'hồi đầu em đã chịu thiệt mà không nói'] },
-    now: { yes: ['bây giờ em vẫn có chỗ đứng, có người âm thầm ủng hộ', 'hiện tại năng lực của em đang lên'], mid: ['dạo này em đứng giữa hai đường, chưa muốn bước', 'hiện tại công việc cứ đều đều, không lên không xuống'], no: ['thời gian này em mệt, làm nhiều mà không ai thấy', 'dạo này có người nói này nói kia sau lưng em'] },
-    next: { yes: ['sắp tới có cơ hội mở ra, có thể là một lời mời', 'thời gian tới có tin tốt về công việc'], mid: ['sắp tới chưa có biến động lớn, còn phải chờ', 'thời gian tới vẫn phải quan sát thêm'], no: ['sắp tới dễ có va chạm, em nói năng nhẹ nhàng là êm', 'thời gian tới việc hơi dồn, em chia ra làm từ từ'] },
-    tip: ['Em tính cho kỹ rồi hãy quyết, đừng quyết lúc đang bực', 'Em cứ nâng tay nghề lên, còn lại để nó tự tới'],
-  },
-  study: {
-    past: { yes: ['hồi đầu em có nền tốt, học vô nhanh', 'thời gian đầu em quyết tâm lắm'], mid: ['lúc đầu em học kiểu bữa đực bữa cái', 'ban đầu em cũng chưa biết mình muốn gì'], no: ['ngay từ đầu em đã hụt một đoạn kiến thức rồi', 'hồi đầu em bị xao nhãng nhiều'] },
-    now: { yes: ['bây giờ em đang vô guồng, đầu óc sáng', 'hiện tại em nắm được nhiều hơn em tưởng'], mid: ['dạo này lúc vô lúc không, chưa ổn định', 'hiện tại em học mà bụng cứ nghĩ chuyện khác'], no: ['thời gian này em mệt, ngồi vô bàn là nản', 'dạo này em lo nhiều hơn học'] },
-    next: { yes: ['sắp tới kết quả nghiêng về tốt', 'thời gian tới có tin vui chuyện học'], mid: ['sắp tới kết quả sát nút, chưa nói chắc được', 'thời gian tới hên xui còn tùy đề'], no: ['sắp tới có môn hơi khó nhằn, em ôn thêm môn đó', 'thời gian tới kết quả có thể chưa như ý, còn thời gian thì còn kéo lên được'] },
-    tip: ['Em coi lại mấy phần mình hay né á', 'Em ngủ cho đủ, đừng thức dồn mấy ngày cuối'],
-  },
-  money: {
-    past: { yes: ['hồi trước em có lộc, tiền vô cũng được', 'thời gian trước em làm ra tiền khá đều'], mid: ['trước giờ tiền của em vô rồi ra, đủ xài thôi', 'hồi trước em không để ý chuyện tiền lắm'], no: ['trước đây em từng mất một khoản, giờ còn tiếc', 'hồi trước em tin người nên bị hụt tiền'] },
-    now: { yes: ['bây giờ dòng tiền đang mở ra lại', 'hiện tại em đang có một mối tốt mà chưa thấy hết'], mid: ['dạo này tiền cứ đứng im, không lên không xuống', 'hiện tại vô nhiêu ra nhiêu'], no: ['thời gian này tiền bị rò, toàn khoản lặt vặt', 'dạo này em gánh cho người khác hơi nhiều'] },
-    next: { yes: ['sắp tới có khoản vô, không lớn thì cũng vui', 'thời gian tới có người giúp em chuyện tiền'], mid: ['sắp tới chưa có đột biến gì đâu', 'thời gian tới vẫn phải đi từng bước'], no: ['sắp tới có khoản phải chi, em để dành sẵn một ít', 'thời gian tới em khoan cho mượn, giữ phần mình trước'] },
-    tip: ['Em giữ tiền cho chặt, ai rủ gì cũng từ từ', 'Em ghi lại coi tiền đi đâu, vậy là đỡ liền'],
-  },
-  life: {
-    past: { yes: ['thời gian trước em có một đoạn khá êm, có người đỡ', 'hồi đầu mọi chuyện đi đúng ý em'], mid: ['trước đó em cũng lưng chừng, chưa biết chọn gì', 'hồi đầu chuyện này cũng chưa rõ ràng'], no: ['trước đây em có một đoạn hơi vất vả', 'hồi đầu em phải tự lo một mình nhiều'] },
-    now: { yes: ['bây giờ em đang khá lên, chỉ là em chưa nhận ra thôi', 'hiện tại có người đang âm thầm giúp em'], mid: ['dạo này em cứ đứng yên, chưa muốn quyết', 'hiện tại mọi thứ cứ lưng lửng'], no: ['thời gian này em mệt mà không nói với ai', 'dạo này chuyện này nối chuyện kia, em chưa kịp thở'] },
-    next: { yes: ['sắp tới nhẹ dần, có tin vui', 'thời gian tới có một cánh cửa mở ra'], mid: ['sắp tới còn phải chờ thêm, chưa rõ đâu', 'thời gian tới là lúc em phải tự chọn'], no: ['sắp tới còn hơi mệt, mà qua đoạn này là nhẹ', 'thời gian tới có vài chuyện lặt vặt, em đừng để bụng'] },
-    tip: ['Em cứ lo cho mình trước, chuyện khác tính sau', 'Có gì em nói ra với người mình tin, đừng ôm một mình'],
-  },
-  hello: ['Rồi, để {a} xem nha.', 'Ok em, {a} lật bài rồi nha.', 'Đây, tới em nha.', 'Rồi rồi, {a} thấy câu của em rồi.', 'Bộ này được nha, để {a} nói cho nghe.'],
+  hello: ['Rồi, để {a} xem nha.', 'Ok em, {a} lật bài rồi nha.', 'Đây, tới em nha.', 'Rồi rồi, {a} thấy câu của em rồi.', 'Bộ này được nha, để {a} nói cho nghe.', 'Em đợi {a} chút, rồi, xong rồi nè.', 'Ừ, {a} coi cho em đây.', 'Tới lượt em nha.'],
+  ask: ['Em hỏi “{q}” đúng không.', 'Câu của em là “{q}” ha.', '“{q}”, ok.', 'Em muốn biết “{q}” phải không.'],
+  past: ['Về chuyện của em á, {a} thấy lúc đầu', 'Hồi trước á, {a} thấy', '{a} nói đoạn trước nha, lúc đó', 'Ban đầu thì'],
+  now: ['dạo này', 'bây giờ thì', 'hiện tại', 'thời gian này'],
+  next: ['sắp tới', 'thời gian tới', 'khúc sau thì', 'qua đoạn này thì'],
   self: [
-    'Tính em á, {a} thấy hay nhạy cảm, hay nghĩ nhiều, mà nhiều khi em linh cảm đúng đó.',
-    'Em là kiểu ngoài mặt thì bình thường chứ trong bụng để ý hết.',
-    'Em hay nhường người ta, mà nhường xong thì về buồn một mình.',
-    'Em cứng đầu nha, nhưng mà thương ai thì thương thiệt.',
-    'Em tin người, mà ai làm em buồn rồi thì em nhớ lâu lắm.',
-    'Em hay nói không sao, chứ {a} thấy là có sao đó.',
+    'Tính em á, {a} thấy hay nghĩ nhiều, mà nhiều khi em linh cảm đúng đó.', 'Em là kiểu ngoài mặt thì bình thường chứ trong bụng để ý hết.', 'Em hay nhường người ta, mà nhường xong thì về buồn một mình.',
+    'Em cứng đầu nha, nhưng mà thương ai thì thương thiệt.', 'Em tin người, mà ai làm em buồn rồi thì em nhớ lâu lắm.', 'Em hay nói không sao, chứ {a} thấy là có sao đó.',
+    'Em ít nói về mình lắm, phải thân mới kể.', 'Em sống tình cảm, mà hay bị người ta tưởng lạnh.', 'Em ghét bị hối, mà cũng ghét phải chờ.', 'Em muốn rõ ràng, lấp lửng là em mệt liền.',
   ],
-  why: ['Tại vì có một chuyện người ta chưa nói hết với em.', 'Tại vì giai đoạn này năng lượng của em đang xáo trộn.', 'Tại vì em đang ôm nhiều thứ một lúc quá.', 'Tại vì có người ngoài tác động vô, {a} không tiện nói rõ.', 'Tại vì chuyện cũ em chưa buông hẳn.'],
-  bye: ['Rồi, bạn tiếp theo nha.', 'Ai hữu duyên thì để lại câu hỏi, {a} xem sau nha.', 'Thấy đúng thì nói {a} một tiếng nha.', 'Còn gì em hỏi thêm, không thì {a} qua bạn khác nha.', 'Ai cần gấp thì nhắn riêng {a} nha.', 'Mấy bạn khác đợi chút, {a} xem lần lượt nha.', 'Vậy ha, chúc em may mắn.'],
+  why: ['Tại vì có một chuyện người ta chưa nói hết với em.', 'Tại vì giai đoạn này năng lượng của em đang xáo trộn.', 'Tại vì em đang ôm nhiều thứ một lúc quá.', 'Tại vì có người ngoài tác động vô, {a} không tiện nói rõ.', 'Tại vì chuyện cũ em chưa buông hẳn.', 'Tại vì em với chuyện này đang lệch nhịp.', 'Tại vì em kỳ vọng hơi nhiều.', 'Tại vì cái gì tới thì phải đúng lúc của nó.'],
+  bye: ['Rồi, bạn tiếp theo nha.', 'Ai hữu duyên thì để lại câu hỏi, {a} xem sau nha.', 'Thấy đúng thì nói {a} một tiếng nha.', 'Còn gì em hỏi thêm, không thì {a} qua bạn khác nha.', 'Ai cần gấp thì nhắn riêng {a} nha.', 'Mấy bạn khác đợi chút, {a} xem lần lượt nha.', 'Vậy ha, chúc em may mắn.', 'Rồi đó, em nghe rồi tự ngẫm nha.', 'Vậy thôi, bài nói tới đó.', '', '', ''],
 };
+// Lấy câu theo lượt: dùng hết cả danh sách rồi mới lặp lại, và không lấy trùng câu vừa dùng
+const bags = new Map();
+function fresh(key, list) {
+  let b = bags.get(key);
+  if (!b || !b.left.length) { const left = mixed([...list.keys()]); if (b && left.length > 1 && left[0] === b.last) left.push(left.shift()); b = { left, last: -1 }; bags.set(key, b); }
+  b.last = b.left.shift();
+  return list[b.last];
+}
+// Ghi nhớ lời đã kể để vẽ lại trang không bị đổi câu
+const told = new Map();
+const once = (key, make) => { if (!told.has(key)) told.set(key, make()); return told.get(key); };
+const cap = t => t[0] === '{' ? t : t[0].toUpperCase() + t.slice(1);
+
 // Câu chốt theo kiểu câu hỏi: có/không, đã...chưa, khi nào, vì sao, ai, ở đâu, bao nhiêu, nên làm gì, chọn A hay B, hoặc hỏi chung tình hình
 const low = t => /^(em|người|mọi|kỳ|năm|tháng|tuần|hôm|chuyện|sắp|bao|tình|công|dạo|việc|tụi|chúng|hai|anh|chị|có|liệu|sự|tiền)(?![\p{L}])/iu.test(t) ? t[0].toLowerCase() + t.slice(1) : t; // giữ hoa tên riêng
 const has = (s, words) => new RegExp(`(?<!\\p{L})(${words})(?!\\p{L})`, 'iu').test(s);
@@ -71,39 +62,40 @@ const ENDS = {
   do: { yes: ['Vậy nên em <b>cứ làm theo ý mình</b> đi, đang thuận đó.', 'Em <b>chủ động trước</b> nha, đừng chờ.'], mid: ['Vậy nên em <b>khoan quyết</b>, coi thêm một thời gian nha.', 'Em <b>hỏi thêm người mình tin</b> rồi hãy tính.'], no: ['Vậy nên em <b>chậm lại một nhịp</b>, giữ sức cho mình trước nha.', 'Em <b>đừng ép</b>, bỏ bớt một việc xuống là thấy đường ra.'] },
   how: { yes: ['Tóm lại chiều hướng là <b>tốt dần lên</b> nha.', 'Nhìn chung là <b>sáng</b>, em cứ yên tâm mà đi.'], mid: ['Tóm lại là <b>lưng chừng</b>, còn tùy em bước bước nào trước nha.', 'Nhìn chung <b>chưa ngã ngũ</b>, còn thay đổi nhiều.'], no: ['Tóm lại là <b>hơi chậm và hơi mệt</b> một đoạn, rồi mới nhẹ nha.', 'Nhìn chung lúc này <b>chưa thuận</b>, từ từ tính nha.'] },
 };
-function endLine(q, kind, i) {
-  const t = kindOfQuestion(q), s = plain(q).replace(/(?<!\p{L})(tôi|tui|tớ|mình|tao)(?!\p{L})/giu, (m, w, at) => at ? 'em' : 'Em'), k = i % 2;
+function endLine(q, kind) {
+  const t = kindOfQuestion(q), s = plain(q).replace(/(?<!\p{L})(tôi|tui|tớ|mình|tao)(?!\p{L})/giu, (m, w, at) => at ? 'em' : 'Em'), one = list => fresh(`end-${t}-${kind}`, list);
   if (t === 'yesno') {
     const m = s.match(/^(.+?)\s+có\s+(.+?)\s+(?:không|ko|hông|hem|k)$/iu), ask = low(esc(s.replace(/(?<!\p{L})(ko|hông|hem|k)$/iu, 'không')));
     if (kind === 'yes') {
       const yes = m && (/^nên /i.test(m[2]) ? `${esc(m[1])} <b>NÊN</b> ${esc(m[2].slice(4))}` : `${esc(m[1])} <b>CÓ</b> ${esc(m[2])}`);
-      return yes ? [`Tóm lại nha: ${yes}.`, `{a} chốt luôn: ${yes}, mà phải từ từ nha.`][k] : [`Còn ${ask} thì bài nghiêng về <b>CÓ</b> nha.`, `Hỏi ${ask} thì {a} thấy là <b>CÓ</b>, mà phải từ từ.`][k];
+      return one(yes ? [`Tóm lại nha: ${yes}.`, `{a} chốt luôn: ${yes}, mà phải từ từ nha.`, `Vậy là ${low(yes)} nha em.`, `Theo bài thì ${low(yes)}.`] : [`Còn ${ask} thì bài nghiêng về <b>CÓ</b> nha.`, `Hỏi ${ask} thì {a} thấy là <b>CÓ</b>, mà phải từ từ.`, `Vậy ${ask}? <b>CÓ</b> nha em.`]);
     }
-    if (kind === 'no') return [`Còn ${ask} thì bài nghiêng về <b>KHÔNG</b> nha, mà bài nói vậy thôi chứ chưa chắc đâu.`, `Hỏi ${ask} thì {a} thấy hiện giờ là <b>CHƯA</b>, còn thay đổi được mà.`][k];
-    return [`Còn ${ask} thì {a} thấy <b>CHƯA RÕ</b> nha.`, `Hỏi ${ask} thì bài <b>CHƯA RÕ</b>, bữa sau hỏi lại {a} xem cho.`][k];
+    if (kind === 'no') return one([`Còn ${ask} thì bài nghiêng về <b>KHÔNG</b> nha, mà bài nói vậy thôi chứ chưa chắc đâu.`, `Hỏi ${ask} thì {a} thấy hiện giờ là <b>CHƯA</b>, còn thay đổi được mà.`, `Vậy ${ask}? Lúc này thì <b>CHƯA</b> nha em.`, `Theo bài thì <b>CHƯA</b> đâu em, đừng vội.`, `{a} nói thật là bài nghiêng về <b>KHÔNG</b>, em đừng để bụng quá.`]);
+    return one([`Còn ${ask} thì {a} thấy <b>CHƯA RÕ</b> nha.`, `Hỏi ${ask} thì bài <b>CHƯA RÕ</b>, bữa sau hỏi lại {a} xem cho.`, `Vậy ${ask}? <b>CHƯA RÕ</b> nha, nửa này nửa kia.`, `Bài chưa nghiêng hẳn bên nào, nên <b>CHƯA RÕ</b> nha.`]);
   }
   if (t === 'yet') return { yes: `Còn ${low(esc(s))} thì {a} thấy là <b>RỒI</b> đó.`, no: `Còn ${low(esc(s))} thì {a} thấy là <b>CHƯA</b>, mà còn thời gian mà.`, mid: `Còn ${low(esc(s))} thì bài <b>CHƯA RÕ</b> nha.` }[kind];
   if (t === 'choose') {
     const m = s.match(/(?:nên chọn|nên|chọn|hợp với|hợp)\s+(.+?)\s+hay\s+(?:là\s+)?(.+)$/iu);
     if (m) return { yes: `Giữa hai cái thì {a} nghiêng về <b>${esc(m[1])}</b> nha.`, no: `Giữa hai cái thì {a} nghiêng về <b>${esc(m[2])}</b> nha.`, mid: `Giữa <b>${esc(m[1])}</b> với <b>${esc(m[2])}</b> thì ngang nhau, em nghe theo lòng mình nha.` }[kind];
   }
-  return (ENDS[t] || ENDS.how)[kind][k];
+  return one((ENDS[t] || ENDS.how)[kind]);
 }
 const personaOf = (ds, v) => ['anh', 'chị'][(ds.reduce((t, d) => t + d.c * 2 + d.r, 0) + v) % 2];
 const asPersona = (t, a) => t.replace(/(^|[.!?] )\{a\}/g, (m, x) => x + a[0].toUpperCase() + a.slice(1)).replace(/\{a\}/g, a);
+// Ba lá để kể: lá đầu, một lá giữa cùng chiều với cả đoạn giữa (mỗi lần kể đổi lá khác), và lá cuối
+function pickThree(ds, v) {
+  const n = ds.length, mid = n > 2 ? ds.slice(1, -1) : [], k = kindOf(sumOf(mid)), same = mid.filter(d => kindOf(scoreOf(d)) === k), pool = same.length ? same : mid;
+  return { past: n > 1 ? ds[0] : null, now: n === 1 ? ds[0] : pool.length ? pool[(v >> 1) % pool.length] : null, next: n > 1 ? ds[n - 1] : null };
+}
+const flips = (a, b) => scoreOf(a) * scoreOf(b) < 0;
 // v: lần đổi cách kể
 function tellStory(ds, q, v) {
   if (personaOf(ds, v) === 'chị') return tellNorth(ds, q, v);
-  const n = ds.length, T = TELL[topicOf(q)], seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[(Math.floor(seed / k) + v) % a.length];
-  const mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]], s = { past: scoreOf(ds[0]), now: sumOf(mid), next: scoreOf(ds[n - 1]) }, k = x => kindOf(s[x]);
-  const turn = (a, b) => k(a) === k(b) ? 'Rồi ' : 'Nhưng mà ';
-  const a = personaOf(ds, v), up = t => t[0].toUpperCase() + t.slice(1);
-  // Chỉ nhắc ý của một lá mỗi lần kể: lúc thì lá đang nói về hiện tại, lúc thì lá cuối. Nhồi hết vào thì nghe không giống người nói
-  const key = mid.find(d => kindOf(scoreOf(d)) === k('now')), onNow = key && v % 4 < 2;
-  const hintNow = onNow ? `, ${/kiểu/.test(of(T.now[k('now')], 2)) ? '' : 'kiểu '}${sayOf(key)} á` : '', hintNext = !onNow ? ` Khúc này nó kiểu ${sayOf(ds[n - 1])}.` : '';
-  const body = n === 1
-    ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}${hintNow}.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.${hintNext}`]
-    : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}${hintNow}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${hintNext}`];
-  const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${endLine(q, kindOf(sumOf(ds)), Math.floor(seed / 6) + v)} ${of(TELL.bye, 9)}`];
-  return text.map(t => `<p>${asPersona(t, a)}</p>`).join('');
+  const topic = topicOf(q), T = k => fresh('t-' + k, TELL[k]), { past, now, next } = pickThree(ds, v), m = d => meanOf(d, topic), p = [];
+  if (past) p.push(`${T('past')} ${m(past)}.`);
+  if (now) p.push(past ? `${flips(past, now) ? 'Nhưng mà' : 'Rồi'} ${T('now')} ${m(now)}.` : `{a} thấy ${T('now')} ${m(now)}.`);
+  p.push(T(randInt(2) ? 'self' : 'why'));
+  if (next) p.push(`${flips(now || past, next) ? 'Nhưng mà' : 'Rồi'} ${T('next')} ${m(next)} nha.`);
+  const text = [`${T('hello')} ${T('ask').replace('{q}', () => esc(q))}`, p.map(cap).join(' '), `${fresh('tip-' + topic, TELL.tip[topic])} nha. ${endLine(q, kindOf(sumOf(ds)))} ${T('bye')}`];
+  return text.map(t => `<p>${asPersona(t.replace(/^\{a\}/, '{a}'), 'anh')}</p>`).join('');
 }

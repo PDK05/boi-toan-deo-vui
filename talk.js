@@ -81,17 +81,14 @@ function newTalk(q, count) {
     return { q: x.q, ans, tone: react, card: cards.length ? cards.shift() : -1, v: randInt(2), turn: base + i };
   });
 }
-// Người bói giải lá: nghĩa theo Waite (nói bằng giọng thường, xem say.js), suy ra cho chủ đề và thời điểm, rồi so với điều người hỏi vừa kể (chỉ so khi lá nói về hiện tại)
-function readCard(x, ds, topic, posKey, posName) {
-  if (x.card < 0) return ['Ừ, {a} hiểu rồi. Mấy lá kia {a} nói hết rồi nên giữ nguyên ý nha.', 'Rồi, {a} nghe. Bài nói tới đó thôi, {a} không thêm nữa.'][x.v];
-  const d = ds[x.card], c = CARDS[d.c], s = Math.sign(scoreOf(d)), T = TELL[topic], time = TIME[posKey];
-  const pick = (a, k = 0) => a[(x.turn + k) % a.length];
-  const match = time === 'past' ? pick(['Ừ ừ, để {a} nói đoạn trước đã.', 'Rồi, mà nói ngược lại hồi trước chút nha.', 'Ok em.'])
-    : time !== 'now' ? pick(['Rồi, giờ tới khúc sau nè.', 'Ok, để {a} coi tiếp.', 'Ừ, chờ {a} lật chút.'])
-    : !x.tone || !s ? pick(['Ừ ha.', 'Rồi, {a} hiểu.', 'Ok em, để {a} coi.'])
-    : x.tone === s ? pick(['Đó, {a} nói có sai đâu.', 'Đúng rồi, y như bài luôn.', 'Thấy chưa, khớp nha.']) : pick(['Ủa, vậy hả? Bài thì nói khác nha.', 'Khoan, em nói vậy chứ bài đâu có nói vậy.', 'Ờ, mà {a} thấy ngược lại á.']);
-  const name = `<b>${c.vi}${d.r ? ' ngược' : ''}</b>`, mean = sayOf(d);
-  const card = pick([`Ra lá ${name} nè, kiểu ${mean} á.`, `Có con ${name} đây, là kiểu ${mean}.`, `${name} nha em, kiểu ${mean}, hiểu hông.`, `Lá này là ${name}, nó kiểu ${mean} á.`], 1);
-  const so = time === 'tip' ? `Cho nên ${T.tip[x.v][0].toLowerCase() + T.tip[x.v].slice(1)}` : `${pick(['Nên {a} thấy', 'Thành ra', 'Cho nên {a} mới nói'], 2)} ${T[time][kindOf(s)][x.v]}`;
-  return `${match} ${card} ${so} nha.`;
+// Người bói giải lá: nghĩa lá theo chủ đề và thời điểm, rồi so với điều người hỏi vừa kể (chỉ so khi lá nói về hiện tại)
+function readCard(x, ds, topic, posKey) {
+  const R = (k, list) => fresh('s-' + k, list);
+  if (x.card < 0) return R('end', ['Ừ, {a} hiểu rồi. Mấy lá kia {a} nói hết rồi, giữ nguyên ý nha.', 'Rồi, {a} nghe. Bài nói tới đó thôi, {a} không thêm nữa.', 'Ok em, {a} nắm rồi nha.']);
+  const d = ds[x.card], c = CARDS[d.c], s = Math.sign(scoreOf(d)), time = TIME[posKey], m = meanOf(d, topic), name = `<b>${c.vi}${d.r ? ' ngược' : ''}</b>`;
+  if (time === 'past') return R('past', [`Ừ ừ. Đoạn trước ra ${name}, là hồi đó ${m}.`, `Rồi, nói ngược lại chút nha. Có ${name} nè, lúc đầu ${m}.`, `Ok em. Hồi trước là ${name}, {a} thấy ${m}.`]);
+  if (time === 'tip') return R('tip', [`Rồi, khúc này là lời khuyên nha. Ra ${name}: ${m}, em để ý chỗ đó.`, `Ừ. Lá khuyên em là ${name}, tức là ${m}, nên em tính cho kỹ nha.`]);
+  if (time === 'next') return R('next', [`Rồi, giờ tới khúc sau nè. Ra ${name}, sắp tới ${m} nha.`, `Ok, coi tiếp. Khúc tới là ${name}, {a} thấy ${m}.`, `Ừ, thời gian tới có ${name} nha, ${m}.`]);
+  const match = !x.tone || !s ? R('ok', ['Ừ ha.', 'Rồi, {a} hiểu.', 'Ok em, để {a} coi.', 'Ừ.']) : x.tone === s ? R('yes', ['Đó, {a} nói có sai đâu.', 'Đúng rồi, y như bài luôn.', 'Thấy chưa, khớp nha.']) : R('no', ['Ủa, vậy hả? Bài thì nói khác nha.', 'Khoan, em nói vậy chứ bài đâu có nói vậy.', 'Ờ, mà {a} thấy ngược lại á.']);
+  return `${match} ${R('now', [`Hiện giờ ra ${name}, là ${m}.`, `Có ${name} đây, {a} thấy ${m}.`, `${name} nha em, dạo này ${m}.`])}`;
 }

@@ -155,11 +155,11 @@ function overview(ds) {
 // Giải tổng: lời kể nằm ở tell.js. Dòng cuối cho biết đoạn nào dựa vào lá nào
 const nameOf = d => CARDS[d.c].vi + (d.r ? ' ngược' : '') + ` (${signed(scoreOf(d))})`;
 function tale(ds, v = 0) {
-  const n = ds.length, mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]];
+  const n = ds.length, mid = ds.slice(1, -1);
   const gist = `<details><summary>Nghĩa từng lá theo Waite</summary>${ds.map((d, i) => `${i + 1}. <b>${nameOf(d)}</b>: ${CARDS[d.c].kw[d.r]}.`).join('<br>')}</details>`;
-  const src = n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
+  const src = n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}.${n > 2 ? ` Bây giờ: ${mid.map(nameOf).join(', ')}.` : ''} Sắp tới: ${nameOf(ds[n - 1])}.`;
   const q = question();
-  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}<p class="muted small">${src}</p>${gist}</div>`;
+  return `<div class="tale"><b>Giải tổng</b>${once([q, v, ...ds.map(d => d.c + '-' + d.r)].join(), () => tellStory(ds, q, v))}<p class="muted small">${src}</p>${gist}</div>`;
 }
 
 /* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
@@ -168,37 +168,37 @@ function talkHTML(ds) {
   const a = personaOf(ds, state.tale), chi = a === 'chị', say = x => chi ? north(asPersona(x, a)) : asPersona(x, a), topic = topicOf(question());
   const line = (who, text) => `<div class="msg ${who}"><span class="muted small">${who === 'bot' ? 'Người bói' : 'Người hỏi'}</span><br>${text}</div>`;
   const out = t.list.slice(0, t.shown).map(x => {
-    const key = SPREADS[ds.length][x.card], reply = x.react || (chi ? readNorth(x, ds, topic, key) : readCard(x, ds, topic, key, key && POS[key][0].toLowerCase()));
+    const key = SPREADS[ds.length][x.card], reply = x.react || once(a + t.id + x.q, () => chi ? readNorth(x, ds, topic, key) : readCard(x, ds, topic, key));
     return line('bot', say(x.q)) + line('user', chi ? north(x.ans) : x.ans) + line('bot', say(reply)) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
   });
   if (chi) out.unshift(line('bot', `Em tập trung nghĩ về ${topic === 'love' ? 'đối phương' : 'chuyện này'} giúp chị nhá.`));
   if (t.shown === t.list.length) {
-    out.push(line('bot', chi ? `Rồi, nói chung là nó vẫn thế thôi. ${endNorth(question(), kindOf(sumOf(ds)), state.tale)}` : say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
+    out.push(line('bot', chi ? `Rồi, nói chung là nó vẫn thế thôi. ${once('end' + a + t.id, () => endNorth(question(), kindOf(sumOf(ds))))}` : say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${once('end' + a + t.id, () => endLine(question(), kindOf(sumOf(ds))))} Muốn rõ hơn thì phải xem riêng nha.`)));
   }
-  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời của người hỏi là ngẫu nhiên. Nghĩa lá theo Waite; câu “nên…” suy ra từ lá đó thuận hay nghịch.</p>`;
+  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời của người hỏi là ngẫu nhiên. Nghĩa lá theo Waite, áp vào chủ đề của câu hỏi.</p>`;
 }
 function renderTalk(ds) {
   const t = state.talk, done = t && t.shown === t.list.length;
   $('talk').innerHTML = talkHTML(ds);
   $('ask-more').textContent = !t ? 'Người bói hỏi thêm' : done ? 'Hỏi lại từ đầu' : 'Hỏi thêm câu nữa';
   $('ask-more').onclick = () => {
-    if (!state.talk || state.talk.shown === state.talk.list.length) state.talk = { list: newTalk(question(), ds.length), shown: 0 };
+    if (!state.talk || state.talk.shown === state.talk.list.length) state.talk = { id: Math.random(), list: newTalk(question(), ds.length), shown: 0 };
     state.talk.shown++; renderTalk(ds);
     $('ask-more').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   };
 }
-const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết từ nghĩa các lá, mô phỏng cách nói của người bói online. Câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
+const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết từ nghĩa các lá theo từng chủ đề, mô phỏng cách nói của người bói online. Câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
 
 // Cùng một bộ bài, hai người giải: mỗi người nhấn các lá hợp ý mình và lái các lá trái ý. side = 1 kể theo hướng tốt, -1 theo hướng xấu
 function spin(ds, side) {
-  const nm = d => `<b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b>`, mean = d => CARDS[d.c].mean[d.r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài');
+  const nm = d => `<b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b>`, mean = d => cap(meanOf(d, topicOf(question()))) + '.';
   const s = d => scoreOf(d) * side, by = ds.slice().sort((a, b) => s(b) - s(a));
   const good = by.filter(d => s(d) > 0).slice(0, 2), mid = by.filter(d => s(d) === 0).slice(0, 1), bad = by.filter(d => s(d) < 0).slice(-1);
   const up = side > 0, out = [up ? 'Ôi bộ này sáng nha, mình mừng cho bạn.' : 'Bộ này mình thấy lo cho bạn nha.'];
   good.forEach((d, i) => out.push(`${i ? 'Thêm' : 'Nhìn'} lá ${nm(d)} ${i ? 'nữa' : 'là thấy liền'}. ${mean(d)}`));
   mid.forEach(d => out.push(`Lá ${nm(d)} thì hiểu hai chiều được, nhưng đi với bộ này mình đọc theo chiều ${up ? 'tốt' : 'xấu'}.`));
   bad.forEach(d => out.push(up ? `Còn lá ${nm(d)} nhìn ghê vậy thôi, nó chỉ nhắc bạn cẩn thận trên đường tới cái tốt.` : `Còn lá ${nm(d)} nhìn đẹp vậy chứ chỉ đẹp bề ngoài, dễ làm bạn chủ quan.`));
-  out.push(asPersona(endLine(question(), up ? 'yes' : 'no', 0), 'mình'));
+  out.push(asPersona(endLine(question(), up ? 'yes' : 'no'), 'mình'));
   return `<div class="pair"><div class="verdict"><span class="dot ${up ? 'yes' : 'no'}"></span>${up ? 'Người thứ nhất: ' : 'Người thứ hai: '}${isYesNo(question()) ? (up ? 'Có' : 'Không') : up ? 'Tốt' : 'Chưa tốt'}</div><p>${out.join(' ')}</p></div>`;
 }
 const twoReaders = ds => `<div class="group-header">Cùng bộ này, hai người giải</div>${spin(ds, 1)}${spin(ds, -1)}<p class="muted small">Hai lời này do trang tự ghép từ đúng những lá bạn chọn. Khác nhau ở chỗ nhấn lá nào và lái lá nào, còn bài thì y hệt.</p>`;
