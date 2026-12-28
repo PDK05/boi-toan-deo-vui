@@ -73,18 +73,24 @@ function newTalk(q, count) {
   const qs = mixed(ASK[t]).slice(0, askAge ? 3 : 4);
   if (askAge) qs.splice(randInt(4), 0, ageRound(t));
   const free = qs.filter(x => !('alt' in x)).length, cards = mixed([...Array(count).keys()]).slice(0, free).sort((a, b) => a - b);
-  return qs.map(x => {
+  const base = randInt(12); // xoay vòng cách nói để trong một cuộc không lặp câu
+  return qs.map((x, i) => {
     const [ans, react] = pickOne(x.a);
     if ('alt' in x) return { q: x.q, ans, react, alt: x.alt, card: -1 };
-    return { q: x.q, ans, tone: react, card: cards.length ? cards.shift() : -1, v: randInt(2) };
+    return { q: x.q, ans, tone: react, card: cards.length ? cards.shift() : -1, v: randInt(2), turn: base + i };
   });
 }
-// Người bói giải lá: nghĩa theo Waite, suy ra cho chủ đề và thời điểm, rồi so với điều người hỏi vừa kể (chỉ so khi lá nói về hiện tại)
+// Người bói giải lá: nghĩa theo Waite (nói bằng giọng thường, xem say.js), suy ra cho chủ đề và thời điểm, rồi so với điều người hỏi vừa kể (chỉ so khi lá nói về hiện tại)
 function readCard(x, ds, topic, posKey, posName) {
   if (x.card < 0) return ['Ừ, {a} hiểu rồi. Mấy lá kia {a} nói hết rồi nên giữ nguyên ý nha.', 'Rồi, {a} nghe. Bài nói tới đó thôi, {a} không thêm nữa.'][x.v];
   const d = ds[x.card], c = CARDS[d.c], s = Math.sign(scoreOf(d)), T = TELL[topic], time = TIME[posKey];
-  const match = time === 'past' ? 'Ừ, để {a} nhìn lại đoạn trước nha.' : time !== 'now' ? 'Rồi, để {a} coi đoạn sắp tới.' : !x.tone || !s ? 'Ừ, để {a} nhìn bài nha.' : x.tone === s ? 'Ừ, em kể vậy là khớp với bài đó.' : 'Ủa, em kể vậy mà bài lại nói khác nha.';
-  const mean = c.mean[d.r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài');
-  const so = time === 'tip' ? `Lời khuyên là: ${T.tip[x.v][0].toLowerCase() + T.tip[x.v].slice(1)}` : `Nên {a} thấy ${T[time][kindOf(s)][x.v]}`;
-  return `${match} Chỗ ${posName} là lá <b>${c.vi}${d.r ? ' ngược' : ''}</b>: ${mean} ${so} nha.`;
+  const pick = (a, k = 0) => a[(x.turn + k) % a.length];
+  const match = time === 'past' ? pick(['Ừ ừ, để {a} nói đoạn trước đã.', 'Rồi, mà nói ngược lại hồi trước chút nha.', 'Ok em.'])
+    : time !== 'now' ? pick(['Rồi, giờ tới khúc sau nè.', 'Ok, để {a} coi tiếp.', 'Ừ, chờ {a} lật chút.'])
+    : !x.tone || !s ? pick(['Ừ ha.', 'Rồi, {a} hiểu.', 'Ok em, để {a} coi.'])
+    : x.tone === s ? pick(['Đó, {a} nói có sai đâu.', 'Đúng rồi, y như bài luôn.', 'Thấy chưa, khớp nha.']) : pick(['Ủa, vậy hả? Bài thì nói khác nha.', 'Khoan, em nói vậy chứ bài đâu có nói vậy.', 'Ờ, mà {a} thấy ngược lại á.']);
+  const name = `<b>${c.vi}${d.r ? ' ngược' : ''}</b>`, mean = sayOf(d);
+  const card = pick([`Ra lá ${name} nè, kiểu ${mean} á.`, `Có con ${name} đây, là kiểu ${mean}.`, `${name} nha em, kiểu ${mean}, hiểu hông.`, `Lá này là ${name}, nó kiểu ${mean} á.`], 1);
+  const so = time === 'tip' ? `Cho nên ${T.tip[x.v][0].toLowerCase() + T.tip[x.v].slice(1)}` : `${pick(['Nên {a} thấy', 'Thành ra', 'Cho nên {a} mới nói'], 2)} ${T[time][kindOf(s)][x.v]}`;
+  return `${match} ${card} ${so} nha.`;
 }

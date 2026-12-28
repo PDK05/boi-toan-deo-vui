@@ -132,9 +132,11 @@ function tellStory(ds, q, v) {
   const turn = (a, b) => k(a) === k(b) ? 'Rồi ' : 'Nhưng mà ';
   const a = personaOf(ds, v), up = t => t[0].toUpperCase() + t.slice(1);
   const fable = isVague(q) && [0, 1, 2, 3].map(i => FABLE[topicOf(q)][i][(Math.floor(seed / 5 ** i) + v * (i + 1)) % 5].replace(/\[(.+?)\]/, '<u class="made">$1</u>')).join(' ');
+  // lá giữa tiêu biểu: lá cùng chiều với tổng của đoạn giữa
+  const key = mid.find(d => kindOf(scoreOf(d)) === k('now'));
   const body = fable ? [`Em hỏi chung vậy thôi chứ {a} thấy rõ lắm nha. ${fable}`, `${turn('past', 'next')}${of(T.next[k('next')], 7)} nha.`] : n === 1
-    ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.`]
-    : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.`];
+    ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}, kiểu ${sayOf(ds[0])} á.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.`]
+    : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}, kiểu ${sayOf(ds[0])} á.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}${key ? `, ${sayOf(key)}` : ''}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${n > 2 ? ` Tại {a} thấy khúc sau nó kiểu ${sayOf(ds[n - 1])}.` : ''}`];
   const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${endLine(q, kindOf(sumOf(ds)), Math.floor(seed / 6) + v)} ${of(TELL.bye, 9)}`];
   return text.map(t => `<p>${asPersona(t, a)}</p>`).join('');
 }
