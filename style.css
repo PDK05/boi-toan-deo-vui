@@ -248,7 +248,7 @@ textarea::placeholder { color: #999; }
 .pick-bar .primary { padding: 6px 12px; }
 .pick-bar .primary:disabled { background: #222; border-color: #444; color: #777; }
 .pick-area { position: absolute; inset: 58px 14px 10px; container-type: size; }
-.pick-grid { --w: min(calc((100cqw - 160px) / 14), calc((100cqh - 56px) / 6 * 0.5833)); display: grid; grid-template-columns: 70px repeat(14, var(--w)); gap: 6px; justify-content: center; }
+.pick-grid { --w: min(calc((100cqw - 170px) / 14), calc((100cqh - 56px) / 6 * 0.5833)); display: grid; grid-template-columns: 80px repeat(14, var(--w)); gap: 6px; justify-content: center; }
 .ax { font-size: 12px; line-height: 20px; color: #aaa; text-align: center; }
 .ax.side { grid-column-start: 1; align-self: center; text-align: left; line-height: 1.3; }
 .ax b { color: #eee; font-size: 14px; }

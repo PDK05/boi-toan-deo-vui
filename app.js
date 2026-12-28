@@ -78,7 +78,7 @@ function renderSpread(open) {
 /* Tự chọn lá: dựng lại đúng bộ bài người khác vừa bốc */
 let hand = [];
 // Toạ độ trên bảng chọn: hàng A–F, cột 1–14. A, B là Ẩn chính; C–F là bốn bộ
-const ROWS = { A: 'Ẩn chính', B: 'Ẩn chính', C: 'Ẩn phụ (Gậy)', D: 'Ẩn phụ (Cốc)', E: 'Ẩn phụ (Kiếm)', F: 'Ẩn phụ (Tiền)' };
+const ROWS = { A: 'Ẩn chính (nhân vật)', B: 'Ẩn chính (biểu tượng)', C: 'Ẩn phụ (Gậy)', D: 'Ẩn phụ (Cốc)', E: 'Ẩn phụ (Kiếm)', F: 'Ẩn phụ (Tiền)' };
 const coord = i => i < 22 ? 'AB'[Math.floor(i / 14)] + (i % 14 + 1) : 'CDEF'[Math.floor((i - 22) / 14)] + ((i - 22) % 14 + 1);
 function choose() {
   shuffle();
