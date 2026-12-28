@@ -12,7 +12,13 @@ Web bốc bài tarot 1–9 lá có câu hỏi và giải nghĩa, kèm một tab 
   - 2 lá: ma trận 24.024 ô, mỗi ô là một trường hợp.
   - 3–9 lá: đếm chính xác mọi trường hợp bằng quy hoạch động (9 lá có 33.882.356.645.609.472.000 cách bốc), gom theo tổng điểm.
 
-Điểm thuận/nghịch của từng lá (−2 đến +2) do người làm trang chấm theo cách đọc phổ biến, sửa được trong `cards.js`.
+## Nghĩa và điểm của từng lá
+
+Nghĩa theo *The Pictorial Key to the Tarot* của A. E. Waite (1911); mỗi lá có kèm nguyên văn. Sách không cho điểm, người làm trang tự quy ra (sửa được trong `cards.js`):
+
+- **±2:** mọi nghĩa đều về một phía.
+- **±1:** nghiêng về một phía, có lẫn nghĩa trung tính hoặc trái chiều.
+- **0:** trung tính, hoặc hai phía ngang nhau.
 
 ## Chạy tại máy
 
@@ -21,5 +27,6 @@ Trang tĩnh, không cần cài gì: `python -m http.server` rồi mở http://lo
 ## Nguồn
 
 - Giao diện: [exoplanet-hunting](https://github.com/PDK05/exoplanet-hunting).
-- Tranh bài: Rider–Waite–Smith (1909), Pamela Colman Smith vẽ; bản quét từ [metabismuth/tarot-json](https://github.com/metabismuth/tarot-json) (MIT).
+- Chữ của Waite: bản chép trong [tarot-api](https://github.com/ekelen/tarot-api), đối chiếu với [Project Gutenberg #43548](https://www.gutenberg.org/ebooks/43548).
+- Tranh bài: Rider–Waite–Smith, Pamela Colman Smith vẽ (1909); bản quét có vẻ từ bản in 1971 của U.S. Games, lấy từ [metabismuth/tarot-json](https://github.com/metabismuth/tarot-json) (MIT).
 - Lưng bài: tự vẽ theo hoa văn tarotée truyền thống.

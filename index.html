@@ -6,7 +6,7 @@
   <title>Bói toán đéo vui</title>
   <meta name="description" content="Bốc 1 đến 9 lá tarot, đọc lời giải, rồi xem mọi kết quả có thể xảy ra cùng lúc cho đúng câu hỏi đó.">
   <link rel="icon" href="img/back.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="site-header">
@@ -15,7 +15,7 @@
       <button class="tab active" data-tab="draw">Bốc bài</button>
       <button class="tab" data-tab="proof">Chứng minh ngẫu nhiên</button>
     </nav>
-    <span class="header-note">78 lá Rider–Waite–Smith, 1909</span>
+    <span class="header-note">78 lá Rider–Waite–Smith, nghĩa theo A. E. Waite</span>
   </header>
 
   <main class="app-container" id="view-draw">
@@ -33,8 +33,6 @@
         <label class="group-header" for="question">Câu hỏi của bạn</label>
         <textarea id="question" rows="2" maxlength="160" placeholder="Ví dụ: Người đó có thích tôi không?"></textarea>
         <div class="chips" id="samples"></div>
-        <div class="row"><label for="topic">Giải nghĩa theo hướng</label>
-          <select id="topic"><option value="">Chung</option><option value="love">Tình cảm</option><option value="work">Công việc, tiền bạc</option></select></div>
       </section>
       <section class="group">
         <div class="group-header">Số lá</div>
@@ -45,6 +43,10 @@
       <button type="button" class="primary" id="auto">Bốc hộ tôi</button>
       <button type="button" id="shuffle" class="late">Xào lại bài</button>
       <section class="group late" id="reading" hidden></section>
+      <details class="late small" id="how"><summary>Thuận, nghịch, lưng chừng nghĩa là gì?</summary>
+        <p>Thuận là bài nghiêng về "có", nghịch là nghiêng về "không", lưng chừng là chưa rõ. Nghịch khác với lá ngược: lá ngược chỉ là lá bị lật đầu xuống.</p>
+        <p>Nghĩa từng lá theo sách <a href="https://www.gutenberg.org/ebooks/43548" target="_blank" rel="noopener">The Pictorial Key to the Tarot</a> của A. E. Waite (1911). Sách không cho điểm, người làm trang tự quy ra: ±2 khi mọi nghĩa đều về một phía, ±1 khi nghiêng về một phía nhưng lẫn nghĩa khác, 0 khi trung tính hoặc ngang nhau. Cộng điểm các lá lại thì ra kết quả.</p>
+      </details>
       <div class="muted small late">Chỉ để giải trí. Chuyện sức khỏe, pháp lý hay tiền bạc thì hỏi người có chuyên môn.</div>
     </div>
   </main>
@@ -78,14 +80,14 @@
         <ul>
           <li><b>Nói được:</b> bài xào đều thì xác suất ra từng lá không phụ thuộc câu hỏi. Lời đáp vì thế không mang thông tin nào về chuyện bạn hỏi.</li>
           <li><b>Không nói được:</b> trang này xào bằng bộ sinh số ngẫu nhiên của trình duyệt, nên nó ngẫu nhiên từ thiết kế. Nó không phải thí nghiệm trên một thầy bói hay bộ bài giấy cụ thể.</li>
-          <li><b>Điểm thuận, nghịch</b> của từng lá do người làm trang chấm từ −2 đến +2 theo cách đọc phổ biến. Chấm khác đi thì tỷ lệ đổi, nhưng tỷ lệ đó vẫn giống nhau cho mọi câu hỏi.</li>
+          <li><b>Điểm thuận, nghịch</b> của từng lá do người làm trang quy từ nghĩa trong sách của A. E. Waite (1911), từ −2 đến +2. Sách không có điểm số. Chấm khác đi thì tỷ lệ đổi, nhưng tỷ lệ đó vẫn giống nhau cho mọi câu hỏi.</li>
           <li><b>Vì sao vẫn thấy đúng?</b> Lời giải đủ chung để ai cũng thấy mình trong đó. Tâm lý học gọi đây là <a href="https://en.wikipedia.org/wiki/Barnum_effect" target="_blank" rel="noopener">hiệu ứng Barnum (Forer)</a>.</li>
         </ul>
       </section>
     </div>
   </main>
-  <script src="cards.js?v=3"></script>
-  <script src="engine.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="cards.js?v=4"></script>
+  <script src="engine.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

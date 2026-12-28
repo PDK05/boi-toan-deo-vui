@@ -270,6 +270,10 @@ textarea::placeholder { color: #999; }
 .reading img.rev, .mini img.rev, .pair img.rev { transform: rotate(180deg); }
 .reading h3 { font-size: 14px; }
 .reading .kw { color: #ffe14d; }
+.reading p { margin-top: 3px; }
+.reading q { color: #bbb; }
+#how p { margin-top: 6px; color: #ccc; }
+#how a { color: #8ab4ff; }
 .reading.lit { background: #1a221a; }
 
 /* SÂN KHẤU SỤP ĐỔ */

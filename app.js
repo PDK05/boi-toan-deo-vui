@@ -84,22 +84,13 @@ function deal() {
 }
 
 function overview(ds) {
-  const n = ds.length, out = [], majors = ds.filter(d => CARDS[d.c].id[0] === 'm').length, revs = ds.filter(d => d.r).length;
-  const kind = kindOf(sumOf(ds));
-  out.push({ yes: 'Các lá nghiêng về phía thuận: có đà để tiến tới.', no: 'Các lá nghiêng về phía nghịch: nên chậm lại và xem kỹ trở ngại.', mid: 'Các lá kéo về hai phía ngang nhau: chưa ngã ngũ.' }[kind]);
-  if (n >= 3) {
-    if (majors * 2 >= n) out.push(`Có ${majors} lá Ẩn chính, nên câu chuyện này được đọc là một bước ngoặt lớn.`);
-    const suits = { w: 'Gậy, nói về hành động và đam mê', c: 'Cốc, nói về cảm xúc và quan hệ', s: 'Kiếm, nói về suy nghĩ và xung đột', p: 'Tiền, nói về vật chất và công việc' };
-    for (const k in suits) if (ds.filter(d => CARDS[d.c].id[0] === k).length * 2 >= n) out.push(`Trội nhất là bộ ${suits[k]}.`);
-    if (revs * 2 > n) out.push(`${revs} trên ${n} lá bị ngược, thường được đọc là năng lượng đang tắc.`);
-  }
-  return out.join(' ');
+  const terms = ds.map((d, i) => i ? (scoreOf(d) < 0 ? ' − ' : ' + ') + Math.abs(scoreOf(d)) : signed(scoreOf(d))).join('');
+  return `${{ yes: 'Các lá nghiêng về phía thuận.', no: 'Các lá nghiêng về phía nghịch.', mid: 'Hai phía ngang nhau, chưa ngã ngũ.' }[kindOf(sumOf(ds))]} Cộng điểm: ${terms}${ds.length > 1 ? ' = ' + signed(sumOf(ds)) : ''}.`;
 }
 
 function readingHTML(d, head) {
-  const c = CARDS[d.c], topic = $('topic').value;
-  const extra = topic ? `<p><b>${topic === 'love' ? 'Tình cảm' : 'Công việc, tiền bạc'}:</b> ${c[topic]}.</p>` : '';
-  return `${img(d, true)}<div>${head ? `<div class="muted">${head}</div>` : ''}<h3>${c.vi}${d.r ? ' (ngược)' : ''}</h3><div class="muted small">${label(d)} · ${NAME[kindOf(scoreOf(d))]} ${signed(scoreOf(d))}</div><div class="kw">${c.kw[d.r]}</div><p>${c.mean[d.r]}</p>${extra}</div>`;
+  const c = CARDS[d.c];
+  return `${img(d, true)}<div>${head ? `<div class="muted">${head}</div>` : ''}<h3>${c.vi}${d.r ? ' (ngược)' : ''}</h3><div class="muted small">${label(d)} · ${NAME[kindOf(scoreOf(d))]} ${signed(scoreOf(d))}</div><p>${c.mean[d.r]}</p><p class="kw">Ý của Waite: ${c.kw[d.r]}.</p><details><summary>Nguyên văn tiếng Anh</summary><q lang="en">${esc(c.waite[d.r])}</q></details></div>`;
 }
 
 function renderReading() {
@@ -358,7 +349,6 @@ function asked(from) {
   $('run').disabled = false; resetProof();
 }
 $('question').oninput = $('question2').oninput = e => asked(e.target);
-$('topic').onchange = () => { if (state.done) renderReading(); };
 
 function showTab(t) {
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
