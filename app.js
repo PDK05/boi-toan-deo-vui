@@ -4,7 +4,7 @@ const NAME = { yes: 'Thuận', mid: 'Lưng chừng', no: 'Nghịch' };
 const COLOR = { yes: '#4f86e8', mid: '#8b8f99', no: '#e05656' };
 const KINDS = ['yes', 'mid', 'no'];
 const FALLBACK = 'Mọi chuyện rồi có ổn không?';
-const SAMPLES = ['Người đó có thích tôi không?', 'Tôi có nên nghỉ việc không?', 'Kỳ thi này tôi có đỗ không?', 'Năm sau tôi có giàu không?'];
+const SAMPLES = ['Người đó có thích tôi không?', 'Tôi có nên nghỉ việc không?', 'Kỳ thi này tôi có đỗ không?', 'Năm sau tôi có giàu không?', 'Tình duyên sắp tới của tôi thế nào?'];
 const POS = {
   tq: ['Quá khứ', 'điều đã dẫn tới lúc này'], ht: ['Hiện tại', 'tình thế bạn đang đứng'], tl: ['Tương lai', 'hướng mọi việc đang đi'],
   tt: ['Tình huống', 'cốt lõi của câu hỏi'], tn: ['Trở ngại', 'điều cản đường'], lk: ['Lời khuyên', 'thái độ nên giữ'], kq: ['Kết quả', 'điểm đến nếu cứ đi tiếp'],
@@ -156,8 +156,9 @@ function overview(ds) {
 const nameOf = d => CARDS[d.c].vi + (d.r ? ' ngược' : '') + ` (${signed(scoreOf(d))})`;
 function tale(ds, v = 0) {
   const n = ds.length, mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]];
-  const src = n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
-  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, question(), v)}<p class="muted small">${src}</p></div>`;
+  const src = isVague(question()) ? `Câu “sắp tới” dựa vào ${nameOf(ds[n - 1])}, câu chốt dựa vào tổng điểm.` : n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
+  const q = question(), made = isVague(q) ? `<p class="small made-note">Bạn chỉ hỏi ${q.split(/\s+/).length} chữ. Mọi chỗ gạch chân là chi tiết bịa, không lá nào nói vậy.</p>` : '';
+  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}${made}<p class="muted small">${src}</p></div>`;
 }
 
 /* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
@@ -196,7 +197,7 @@ function spin(ds, side) {
   mid.forEach(d => out.push(`Lá ${nm(d)} thì hiểu hai chiều được, nhưng đi với bộ này mình đọc theo chiều ${up ? 'tốt' : 'xấu'}.`));
   bad.forEach(d => out.push(up ? `Còn lá ${nm(d)} nhìn ghê vậy thôi, nó chỉ nhắc bạn cẩn thận trên đường tới cái tốt.` : `Còn lá ${nm(d)} nhìn đẹp vậy chứ chỉ đẹp bề ngoài, dễ làm bạn chủ quan.`));
   out.push(asPersona(endLine(question(), up ? 'yes' : 'no', 0), 'mình'));
-  return `<div class="pair"><div class="verdict"><span class="dot ${up ? 'yes' : 'no'}"></span>${up ? 'Người thứ nhất: Có' : 'Người thứ hai: Không'}</div><p>${out.join(' ')}</p></div>`;
+  return `<div class="pair"><div class="verdict"><span class="dot ${up ? 'yes' : 'no'}"></span>${up ? 'Người thứ nhất: ' : 'Người thứ hai: '}${isYesNo(question()) ? (up ? 'Có' : 'Không') : up ? 'Tốt' : 'Chưa tốt'}</div><p>${out.join(' ')}</p></div>`;
 }
 const twoReaders = ds => `<div class="group-header">Cùng bộ này, hai người giải</div>${spin(ds, 1)}${spin(ds, -1)}<p class="muted small">Hai lời này do trang tự ghép từ đúng những lá bạn chọn. Khác nhau ở chỗ nhấn lá nào và lái lá nào, còn bài thì y hệt.</p>`;
 
@@ -421,7 +422,7 @@ async function run() {
   await collapse(); if (stop()) return;
   state.ran = true; $('run').disabled = $('view-toggle').disabled = false;
   $('p-yes').textContent = pct(dist.yes, dist.total); $('p-no').textContent = pct(dist.no, dist.total);
-  $('after').textContent = 'Có. Không. Lưng chừng. Bài đã trả lời đủ cả ba.'; $('after').classList.add('show');
+  $('after').textContent = `${isYesNo(question()) ? 'Có. Không.' : 'Tốt. Xấu.'} Lưng chừng. Bài đã trả lời đủ cả ba.`; $('after').classList.add('show');
   $('p-stats').textContent = hint();
   renderProof();
 }
