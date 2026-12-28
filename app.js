@@ -156,9 +156,10 @@ function overview(ds) {
 const nameOf = d => CARDS[d.c].vi + (d.r ? ' ngược' : '') + ` (${signed(scoreOf(d))})`;
 function tale(ds, v = 0) {
   const n = ds.length, mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]];
+  const gist = `<details><summary>Nghĩa từng lá theo Waite</summary>${ds.map((d, i) => `${i + 1}. <b>${nameOf(d)}</b>: ${CARDS[d.c].kw[d.r]}.`).join('<br>')}</details>`;
   const src = isVague(question()) ? `Câu “sắp tới” dựa vào ${nameOf(ds[n - 1])}, câu chốt dựa vào tổng điểm.` : n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
   const q = question(), made = isVague(q) ? `<p class="small made-note">Bạn chỉ hỏi ${q.split(/\s+/).length} chữ. Mọi chỗ gạch chân là chi tiết bịa, không lá nào nói vậy.</p>` : '';
-  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}${made}<p class="muted small">${src}</p></div>`;
+  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}${made}<p class="muted small">${src}</p>${gist}</div>`;
 }
 
 /* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
@@ -167,13 +168,13 @@ function talkHTML(ds) {
   const a = personaOf(ds, state.tale), say = x => asPersona(x, a);
   const line = (who, text) => `<div class="msg ${who}"><span class="muted small">${who === 'bot' ? 'Người bói' : 'Người hỏi'}</span><br>${text}</div>`;
   const out = t.list.slice(0, t.shown).map(x => {
-    const d = ds[x.card], card = d ? ` Vì vậy lá <b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b> mới ra ở chỗ ${POS[SPREADS[ds.length][x.card]][0].toLowerCase()}.` : '';
-    return line('bot', say(x.q)) + line('user', x.ans) + line('bot', say(x.react) + card) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
+    const key = SPREADS[ds.length][x.card], reply = x.react || readCard(x, ds, topicOf(question()), key, key && POS[key][0].toLowerCase());
+    return line('bot', say(x.q)) + line('user', x.ans) + line('bot', say(reply)) + (x.alt ? `<p class="alt small">${say(x.alt)}</p>` : '');
   });
   if (t.shown === t.list.length) {
     out.push(line('bot', say(`Rồi, nghe em kể xong thì {a} vẫn thấy vậy thôi. ${endLine(question(), kindOf(sumOf(ds)), state.tale)} Muốn rõ hơn thì phải xem riêng nha.`)));
   }
-  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời là ngẫu nhiên. Người hỏi đáp kiểu nào thì người bói cũng có câu để nói tiếp.</p>`;
+  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời của người hỏi là ngẫu nhiên. Nghĩa lá theo Waite; câu “nên…” suy ra từ lá đó thuận hay nghịch.</p>`;
 }
 function renderTalk(ds) {
   const t = state.talk, done = t && t.shown === t.list.length;

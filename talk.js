@@ -1,83 +1,36 @@
-// Đoạn hỏi thêm: máy đóng cả người bói lẫn người hỏi. Lời thoại do trang tự viết.
-// Mỗi câu: q là người bói hỏi; a là các cặp [người hỏi đáp, người bói xoay theo]. Đáp kiểu nào người bói cũng nói là bài đã báo trước.
+// Đoạn hỏi thêm: máy đóng cả người bói lẫn người hỏi.
+// Mỗi câu: q là người bói hỏi; a là các cặp [người hỏi đáp, sắc thái câu đáp: 1 vui, 0 bình thường, -1 buồn].
+// Người bói đọc nghĩa thật của một lá trong bộ, rồi so sắc thái câu đáp với điểm của lá đó.
 const ASK = {
   love: [
-    { q: 'Cho {a} hỏi chút, hai đứa đang quen nhau hay mới để ý thôi?', a: [
-      ['Dạ mới để ý thôi ạ.', 'Đó, {a} biết ngay, năng lượng hai bên còn dè chừng lắm.'],
-      ['Tụi em quen được một thời gian rồi.', 'Đúng rồi, nên bài mới nặng chuyện cũ vậy đó.'],
-      ['Tụi em chia tay rồi ạ.', 'Thấy chưa, từ nãy {a} đã cảm được một sợi dây chưa cắt hẳn.']] },
-    { q: 'Dạo này người đó có nhắn cho em không, hay im im?', a: [
-      ['Có nhắn mà trả lời chậm lắm ạ.', 'Chậm là vì trong lòng người ta đang rối, bài báo rõ luôn.'],
-      ['Im luôn ạ.', 'Im lặng cũng là một câu trả lời đó em.'],
-      ['Ngày nào cũng nhắn ạ.', 'Vậy là có để tâm, nhưng để tâm tới đâu thì phải nhìn lá này nè.']] },
-    { q: 'Có người thứ ba nào quanh chuyện này không em?', a: [
-      ['Hình như có ạ.', '{a} không muốn nói đâu, mà bài cũng hiện một bóng người nữa.'],
-      ['Dạ không có.', 'Có thể em chưa biết thôi, hoặc người thứ ba ở đây là gia đình, là công việc.'],
-      ['Em không chắc nữa.', 'Cái không chắc của em chính là trực giác đang nhắc đó.']] },
-    { q: 'Người ta lớn hơn hay nhỏ hơn em?', a: [
-      ['Lớn hơn em mấy tuổi ạ.', 'Đó, lớn hơn nên hay coi em là con nít, có chuyện gì cũng giấu.'],
-      ['Nhỏ hơn em ạ.', 'Nhỏ hơn thì chưa đủ chín, em phải là người chờ thôi.'],
-      ['Bằng tuổi ạ.', 'Bằng tuổi thì hay hơn thua, không ai nhịn ai.']] },
+    { q: 'Cho {a} hỏi chút, hai đứa đang quen nhau hay mới để ý thôi?', a: [['Dạ mới để ý thôi ạ.', 0], ['Tụi em đang quen, vui lắm ạ.', 1], ['Tụi em chia tay rồi ạ.', -1]] },
+    { q: 'Dạo này người ta có nhắn cho em không?', a: [['Có nhắn mà trả lời chậm lắm ạ.', 0], ['Im luôn ạ.', -1], ['Ngày nào cũng nhắn ạ.', 1]] },
+    { q: 'Người ta lớn hơn hay nhỏ hơn em?', a: [['Lớn hơn em mấy tuổi ạ.', 0], ['Nhỏ hơn em ạ.', 0], ['Bằng tuổi ạ.', 0]] },
+    { q: 'Hai bên có hay giận nhau không?', a: [['Giận hoài luôn ạ.', -1], ['Ít khi ạ, nói chuyện hợp lắm.', 1], ['Lâu lâu mới giận ạ.', 0]] },
   ],
   work: [
-    { q: 'Em đang đi làm hay đang tính chuyển chỗ?', a: [
-      ['Em đang làm mà chán quá ạ.', 'Đúng rồi, năng lượng của em ở chỗ đó cạn rồi.'],
-      ['Em đang tìm việc mới.', 'Hèn gì bài cứ động, không lá nào chịu đứng yên.'],
-      ['Em vẫn thấy ổn ạ.', 'Ổn bên ngoài thôi, bên trong em đang hỏi có nên ở lại không.']] },
-    { q: 'Trên chỗ làm có ai làm khó em không?', a: [
-      ['Có ạ, sếp em.', '{a} thấy một người có quyền đè lên em, đúng người đó luôn.'],
-      ['Có một đồng nghiệp ạ.', 'Đó, người cười trước mặt em đó, để ý nha.'],
-      ['Dạ không, ai cũng tốt.', 'Vậy thì người làm khó em lại chính là em đó.']] },
-    { q: 'Em còn giữ lại vì tiền hay vì tiếc công?', a: [
-      ['Vì tiền ạ.', '{a} hiểu, nên bài mới kéo em về chuyện thực tế.'],
-      ['Tiếc công thôi ạ.', 'Em là người nặng tình mà, đi đâu cũng vậy.'],
-      ['Cả hai luôn ạ.', 'Bởi vậy trong bài mới có hai luồng kéo nhau.']] },
+    { q: 'Em đang đi làm hay đang tính chuyển chỗ?', a: [['Em đang làm mà chán quá ạ.', -1], ['Em đang tìm việc mới.', 0], ['Em vẫn thấy ổn ạ.', 1]] },
+    { q: 'Trên chỗ làm có ai làm khó em không?', a: [['Có ạ, sếp em.', -1], ['Cũng có chút chút ạ.', 0], ['Dạ không, ai cũng tốt.', 1]] },
+    { q: 'Lương thưởng em thấy sao?', a: [['Thấp quá ạ.', -1], ['Đủ sống thôi ạ.', 0], ['Em hài lòng ạ.', 1]] },
+    { q: 'Em có người chỉ dẫn trong nghề không?', a: [['Có một anh giúp em nhiều ạ.', 1], ['Em tự mò thôi ạ.', 0], ['Hỏi ai người ta cũng né ạ.', -1]] },
   ],
   study: [
-    { q: 'Em ôn tới đâu rồi, nói thật {a} nghe nào?', a: [
-      ['Em ôn gần xong rồi ạ.', '{a} cảm được sự cố gắng đó, bài có ghi nhận.'],
-      ['Em mới ôn được một nửa.', 'Đúng rồi, bài báo còn một khoảng trống chưa lấp.'],
-      ['Em chưa ôn gì hết ạ.', 'Biết ngay mà, nên năng lượng mới lơ lửng vậy.']] },
-    { q: 'Có môn nào làm em lo nhất không?', a: [
-      ['Có một môn em rất sợ ạ.', 'Đó, đúng cái môn mà bài đang chỉ vào.'],
-      ['Môn nào em cũng lo.', 'Em lo nhiều hơn cần thiết đó, bài thấy hết.'],
-      ['Em không lo lắm.', 'Coi chừng, chủ quan cũng là một dạng trở ngại nha.']] },
-    { q: 'Người nhà có đặt kỳ vọng vào em không?', a: [
-      ['Có, nhiều lắm ạ.', '{a} thấy vai em nặng lắm, không phải nặng vì bài vở đâu.'],
-      ['Dạ không, tự em thôi.', 'Người ép em nhất là chính em, {a} cảm được liền.'],
-      ['Nhà em không nói gì ạ.', 'Không nói mới là áp lực đó.']] },
+    { q: 'Em ôn tới đâu rồi, nói thật {a} nghe nào?', a: [['Em ôn gần xong rồi ạ.', 1], ['Em mới ôn được một nửa.', 0], ['Em chưa ôn gì hết ạ.', -1]] },
+    { q: 'Có môn nào làm em lo nhất không?', a: [['Có một môn em rất sợ ạ.', -1], ['Môn nào cũng hơi lo ạ.', 0], ['Em không lo lắm.', 1]] },
+    { q: 'Người nhà có tạo áp lực cho em không?', a: [['Có, nhiều lắm ạ.', -1], ['Dạ không, nhà em ủng hộ.', 1], ['Nhà em không nói gì ạ.', 0]] },
+    { q: 'Mấy bài kiểm tra gần đây sao rồi?', a: [['Điểm em lên ạ.', 1], ['Bình thường ạ.', 0], ['Tụt ạ.', -1]] },
   ],
   money: [
-    { q: 'Em đang tính làm ăn gì, hay chỉ hỏi chung thôi?', a: [
-      ['Em đang tính buôn bán nhỏ ạ.', 'Đúng rồi, {a} thấy có dòng tiền muốn mở ra.'],
-      ['Em chỉ đi làm lĩnh lương thôi.', 'Vậy lộc của em đi đường chậm mà chắc.'],
-      ['Em hỏi chung thôi ạ.', 'Hỏi chung mà ra bộ này là không phải tình cờ đâu.']] },
-    { q: 'Dạo này tiền vào rồi có giữ được không?', a: [
-      ['Vào bao nhiêu ra bấy nhiêu ạ.', 'Đó, bài báo có chỗ rò, em để ý lại nha.'],
-      ['Em cũng để dành được chút.', 'Em khéo giữ, nhưng coi chừng một khoản bất ngờ.'],
-      ['Em đang nợ ạ.', '{a} thấy cái gánh đó ngay từ lá đầu rồi.']] },
-    { q: 'Có ai đang mượn tiền hay rủ em góp vốn không?', a: [
-      ['Có ạ, một người bạn.', 'Người đó xuất hiện trong bài đó, từ từ hãy gật đầu.'],
-      ['Dạ không.', 'Sắp có đó, lúc đó nhớ lời {a} nói hôm nay nha.'],
-      ['Người nhà em mượn ạ.', 'Bởi vậy bài mới lẫn chuyện tiền với chuyện tình.']] },
+    { q: 'Em đang tính làm ăn gì, hay chỉ hỏi chung thôi?', a: [['Em đang tính buôn bán nhỏ ạ.', 0], ['Em chỉ đi làm lĩnh lương thôi.', 0], ['Em đang làm ăn, thấy cũng được ạ.', 1]] },
+    { q: 'Dạo này tiền vào rồi có giữ được không?', a: [['Vào bao nhiêu ra bấy nhiêu ạ.', 0], ['Em có để dành được ạ.', 1], ['Em đang nợ ạ.', -1]] },
+    { q: 'Có ai đang mượn tiền hay rủ em góp vốn không?', a: [['Có, mượn mà chưa trả ạ.', -1], ['Dạ không.', 0], ['Có người rủ, em thấy được lắm ạ.', 1]] },
+    { q: 'Em có khoản nào đang lo không?', a: [['Có một khoản sắp tới hạn ạ.', -1], ['Dạ không, em thoải mái.', 1], ['Lặt vặt thôi ạ.', 0]] },
   ],
   life: [
-    { q: 'Chuyện này kéo dài lâu chưa em?', a: [
-      ['Lâu rồi ạ, cả năm nay.', 'Đúng rồi, cái mệt này không phải mới hôm qua.'],
-      ['Mới gần đây thôi ạ.', 'Mới lộ ra thôi, chứ gốc của nó có từ trước rồi.'],
-      ['Em cũng không nhớ nữa.', 'Vì em quen chịu đựng nên không đếm nữa đó.']] },
-    { q: 'Em kể chuyện này với ai chưa?', a: [
-      ['Chưa ạ, giờ em mới kể.', '{a} biết, em hay giữ trong lòng lắm.'],
-      ['Em kể với bạn thân rồi.', 'Kể rồi mà vẫn còn một phần em giấu lại, đúng không?'],
-      ['Kể mà không ai hiểu ạ.', 'Người như em thì ít ai hiểu hết được.']] },
-    { q: 'Tối em ngủ được không?', a: [
-      ['Em hay thức khuya ạ.', 'Đó, đầu em không chịu nghỉ, năng lượng báo rõ lắm.'],
-      ['Em ngủ bình thường ạ.', 'Ngủ được mà dậy vẫn thấy mệt, em để ý coi.'],
-      ['Lúc được lúc không ạ.', 'Y như bộ bài này, lúc lên lúc xuống.']] },
-    { q: 'Gần đây có ai mới bước vô cuộc sống của em không?', a: [
-      ['Có một người mới quen ạ.', 'Đó, người này vô không phải để đi ngang đâu.'],
-      ['Dạ không có ai.', 'Chưa có thôi, chứ cửa đang hé rồi.'],
-      ['Có người cũ quay lại ạ.', 'Biết ngay, nên nãy giờ {a} cứ thấy chuyện cũ.']] },
+    { q: 'Chuyện này kéo dài lâu chưa em?', a: [['Lâu rồi ạ, em mệt lắm.', -1], ['Mới gần đây thôi ạ.', 0], ['Lâu rồi, mà giờ đỡ hơn ạ.', 1]] },
+    { q: 'Em kể chuyện này với ai chưa?', a: [['Chưa ạ, giờ em mới kể.', 0], ['Em kể rồi, có người giúp em.', 1], ['Kể mà không ai hiểu ạ.', -1]] },
+    { q: 'Tối em ngủ được không?', a: [['Em hay mất ngủ ạ.', -1], ['Em ngủ ngon ạ.', 1], ['Lúc được lúc không ạ.', 0]] },
+    { q: 'Gần đây có ai mới bước vô cuộc sống của em không?', a: [['Có một người dễ thương lắm ạ.', 1], ['Dạ không có ai.', 0], ['Có người làm em buồn ạ.', -1]] },
   ],
 };
 // Đoán chủ đề từ câu chữ, chỉ để chọn câu hỏi thêm. Không ảnh hưởng lá bài hay điểm.
@@ -112,13 +65,26 @@ function ageRound(t) {
   const [react, alt] = [() => byAge(AGE[t]), () => byAge(AGE_PEERS), () => [pickOne(AGE_LUCK), 'Câu này nói với tuổi nào cũng được.'], () => [pickOne(AGE_SKIP), '']][randInt(4)]();
   return { q: pickOne(AGE_ASK), a: [[`Dạ em ${ages[band]} tuổi ạ.`, react]], alt, skip: !alt };
 }
-// 4 lượt hỏi. Khoảng một nửa số lần có một câu hỏi tuổi. Lá bài cũng chỉ được viện dẫn trong khoảng một nửa số lượt
+// Vị trí của lá nói về lúc nào
+const TIME = { tq: 'past', gr: 'past', ht: 'now', tt: 'now', tn: 'now', an: 'now', ng: 'now', hs: 'now', dm: 'now', tl: 'next', kq: 'next', lk: 'tip', td: 'next' };
+// 4 lượt hỏi, khoảng một nửa số lần có một câu hỏi tuổi. Mỗi lượt còn lại giải một lá, theo thứ tự trải, không lặp lá
 function newTalk(q, count) {
   const t = topicOf(q), askAge = randInt(2) === 1;
-  let qs = mixed(ASK[t]).slice(0, askAge ? 3 : 4);
-  if (qs.length < 4 - askAge) qs = mixed([...qs, pickOne(ASK.life)]);
+  const qs = mixed(ASK[t]).slice(0, askAge ? 3 : 4);
   if (askAge) qs.splice(randInt(4), 0, ageRound(t));
-  let order = [];
-  while (order.length < qs.length) order = order.concat(mixed([...Array(count).keys()]));
-  return qs.map((x, i) => { const [ans, react] = pickOne(x.a); return { q: x.q, ans, react, alt: x.alt, card: x.skip || randInt(2) ? -1 : order[i] }; });
+  const free = qs.filter(x => !('alt' in x)).length, cards = mixed([...Array(count).keys()]).slice(0, free).sort((a, b) => a - b);
+  return qs.map(x => {
+    const [ans, react] = pickOne(x.a);
+    if ('alt' in x) return { q: x.q, ans, react, alt: x.alt, card: -1 };
+    return { q: x.q, ans, tone: react, card: cards.length ? cards.shift() : -1, v: randInt(2) };
+  });
+}
+// Người bói giải lá: nghĩa theo Waite, suy ra cho chủ đề và thời điểm, rồi so với điều người hỏi vừa kể (chỉ so khi lá nói về hiện tại)
+function readCard(x, ds, topic, posKey, posName) {
+  if (x.card < 0) return ['Ừ, {a} hiểu rồi. Mấy lá kia {a} nói hết rồi nên giữ nguyên ý nha.', 'Rồi, {a} nghe. Bài nói tới đó thôi, {a} không thêm nữa.'][x.v];
+  const d = ds[x.card], c = CARDS[d.c], s = Math.sign(scoreOf(d)), T = TELL[topic], time = TIME[posKey];
+  const match = time === 'past' ? 'Ừ, để {a} nhìn lại đoạn trước nha.' : time !== 'now' ? 'Rồi, để {a} coi đoạn sắp tới.' : !x.tone || !s ? 'Ừ, để {a} nhìn bài nha.' : x.tone === s ? 'Ừ, em kể vậy là khớp với bài đó.' : 'Ủa, em kể vậy mà bài lại nói khác nha.';
+  const mean = c.mean[d.r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài');
+  const so = time === 'tip' ? `Lời khuyên là: ${T.tip[x.v][0].toLowerCase() + T.tip[x.v].slice(1)}` : `Nên {a} thấy ${T[time][kindOf(s)][x.v]}`;
+  return `${match} Chỗ ${posName} là lá <b>${c.vi}${d.r ? ' ngược' : ''}</b>: ${mean} ${so} nha.`;
 }
