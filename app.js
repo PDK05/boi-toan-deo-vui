@@ -36,6 +36,22 @@ function shuffle() {
   renderFan(); renderHead();
 }
 
+// Hiệu ứng xào: gom về giữa, tách đôi rồi đan vào nhau hai lần, trải ra lại. Thứ tự thật đã được xào ở shuffle()
+function riffle() {
+  const fan = $('table').querySelector('.fan'); if (!fan || calm()) return;
+  const cards = [...fan.children], W = fan.clientWidth, H = fan.clientHeight, w = cards[0].offsetWidth, h = cards[0].offsetHeight;
+  fan.style.pointerEvents = 'none';
+  $('d-stats').textContent = 'Đang xào bài…';
+  const runs = cards.map((c, i) => {
+    const x = (W - w) / 2 - c.offsetLeft, y = (H - h) / 2 - c.offsetTop, side = i % 2 ? 1 : -1, lift = (i / cards.length - .5) * 10;
+    const pile = { transform: `translate(${x + lift * .3}px,${y - lift}px)` }, half = { transform: `translate(${x + side * w * .75}px,${y - lift}px) rotate(${side * 9}deg)` };
+    const wave = i / cards.length * .05; // lá trên lá dưới rơi lệch nhịp
+    return c.animate([{ transform: 'none', offset: 0 }, { ...pile, offset: .2 }, { ...half, offset: .32 }, { ...half, offset: .36 + wave }, { ...pile, offset: .47 + wave }, { ...half, offset: .6 }, { ...half, offset: .64 + wave }, { ...pile, offset: .75 + wave }, { ...pile, offset: .82 }, { transform: 'none', offset: 1 }],
+      { duration: 2000, easing: 'ease-in-out' }).finished;
+  });
+  Promise.all(runs).then(() => { fan.style.pointerEvents = ''; if (fan.isConnected && !state.done) renderHead(); }, () => {});
+}
+
 function renderHead() {
   $('d-q').textContent = question(); $('d-q').title = question();
   $('d-count').textContent = `${state.picks.length} / ${state.n} lá`;
@@ -82,7 +98,7 @@ const ROWS = { A: 'Ẩn chính (0\u2060–\u2060XIII)', B: 'Ẩn chính (XIV\u20
 const coord = i => i < 22 ? 'AB'[Math.floor(i / 14)] + (i % 14 + 1) : 'CDEF'[Math.floor((i - 22) / 14)] + ((i - 22) % 14 + 1);
 function choose() {
   shuffle();
-  state.choosing = true; hand = [];
+  state.choosing = true; state.said = ''; hand = [];
   $('table').classList.add('picker');
   const cells = '<span class="ax"></span>' + Array.from({ length: 14 }, (_, i) => `<span class="ax">${i + 1}</span>`).join('') + CARDS.map((c, i) => {
     const at = coord(i), first = at.slice(1) === '1';
@@ -122,7 +138,7 @@ function useHand() {
 }
 
 function deal() {
-  state.done = true; state.tale = 0;
+  state.done = true; state.tale = 0; state.talk = null;
   renderSpread(false);
   $('table').querySelectorAll('.slot').forEach((s, i) => setTimeout(() => s.classList.add('up'), calm() ? 0 : 250 + i * 220));
   $('d-verdict').innerHTML = verdictHTML(sumOf(drawn()));
@@ -143,7 +159,7 @@ const LEAD = {
 };
 const HELLO = [
   'Bạn đọc được những dòng này thì không phải ngẫu nhiên đâu nha.',
-  'Khoan đi đã, tin nhắn này dành riêng cho bạn đó.',
+  'Khoan, đừng vội bỏ qua, vũ trụ muốn bạn nhận thông điệp này.',
   'Hít một hơi thật sâu nào, năng lượng của bạn hôm nay mạnh lắm.',
   'Trời ơi, vừa lật bài ra là mình nổi da gà luôn.',
   'Bộ này lên tiếng rõ lắm nha, bạn ngồi xuống nghe mình nói.',
@@ -157,13 +173,13 @@ const BARNUM = [
   'Gần đây có một người cứ quanh quẩn trong đầu bạn, bạn biết là ai mà.',
 ];
 const SAY = {
-  yes: ['CÓ', ['Năng lượng đang ủng hộ bạn, cứ tin vào trực giác của mình.', 'Cửa đang mở rồi, bạn chỉ cần bước tới.', 'Cái gì là của mình thì sẽ về với mình.', 'Tin vui gần hơn bạn nghĩ đó.']],
+  yes: ['CÓ', ['Năng lượng đang ủng hộ bạn, cứ tin vào trực giác của mình.', 'Cửa đang mở rồi, bạn chỉ cần bước tới.', 'Cái gì là của mình thì sẽ về với mình.', 'Tin vui đang trên đường tới, bạn mở lòng đón nha.']],
   no: ['KHÔNG', ['Ít nhất là lúc này. Cái gì không thuộc về mình thì để nó đi, cái tốt hơn đang tới.', 'Vũ trụ đang kéo bạn ra khỏi chuyện này để bảo vệ bạn.', 'Chưa đúng người, chưa đúng lúc, đừng ép.', 'Bạn biết câu trả lời từ trước rồi, chỉ là chưa muốn nhận thôi.']],
   mid: ['CHƯA RÕ', ['Vũ trụ chưa muốn trả lời, bạn đợi thêm tín hiệu nha.', 'Mọi thứ còn đang xoay, tùy bạn bước bước nào trước.', 'Hỏi lại khi lòng bạn yên hơn nha.', 'Có một chuyện phải xảy ra trước đã, rồi mới có câu trả lời.']],
 };
 const BYE = [
   'Ai thấy đúng thì nói “nhận” để giữ năng lượng nha.', 'Đón vía này về nha cả nhà.', 'Lưu lại nha, 3 ngày nữa quay lại xem có đúng không.', 'Đúng tới đâu thì bạn tự biết ha.',
-  'Tin thì nhận, không tin thì cho qua nha.', 'Trong 7 ngày tới để ý các con số lặp lại nha.', 'Gửi cho người bạn đang nghĩ tới đi.',
+  'Mình chỉ xem theo câu bạn hỏi thôi, thấy không hợp năng lượng thì bạn cứ bỏ qua nha.', 'Trong 7 ngày tới để ý các con số lặp lại nha.', 'Gửi cho người bạn đang nghĩ tới đi.',
 ];
 // v: lần đổi cách kể. Độ dài các danh sách câu khác nhau nên rất lâu mới lặp lại nguyên một lời giải
 function tale(ds, v = 0) {
@@ -173,12 +189,38 @@ function tale(ds, v = 0) {
   const keys = ds.length <= 4 ? idx : [...new Set([0, ...(v ? [pickMid(0), pickMid(mids.length >> 1)] : [by((x, y) => x < y), by((x, y) => x > y)]), ds.length - 1])].sort((a, b) => a - b);
   const seed = ds.reduce((t, d) => t + d.c * 2 + d.r, 0), of = (a, k) => a[(Math.floor(seed / k) + v) % a.length];
   const count = k => ds.filter(d => kindOf(scoreOf(d)) === k).length, [say, whys] = SAY[kindOf(sumOf(ds))];
-  const intro = (p, name) => [`${LEAD[p]}, mình thấy lá ${name}.`, `Lá ${name} nằm ở chỗ ${POS[p][0].toLowerCase()}.`, `${LEAD[p]}, bài ra ${name}.`][v % 3];
-  const story = keys.map(i => `${intro(pos[i], `<b>${CARDS[ds[i].c].vi}${ds[i].r ? ' ngược' : ''}</b>`)} ${CARDS[ds[i].c].mean[ds[i].r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài')}`).join(' ');
+  const intro = (p, name) => [`${LEAD[p]}, mình thấy lá ${name}.`, `Lá ${name} nằm ở chỗ ${POS[p][0].toLowerCase()}.`, `${LEAD[p]}, bài ra ${name}.`];
+  const link = (a, b) => a * b > 0 ? ['Lá sau nói tiếp đúng ý đó luôn nè.', 'Thấy chưa, lá kế cũng y vậy.'] : a * b < 0 ? ['Nhưng khoan, lá sau kéo ngược lại nha.', 'Mà tới đây thì bài đổi giọng.'] : ['Rồi, qua lá tiếp.', 'Để mình coi tiếp nha.'];
+  const story = keys.map((i, k) => `${k ? link(scoreOf(ds[keys[k - 1]]), scoreOf(ds[i]))[(v + k) % 2] + ' ' : ''}${intro(pos[i], `<b>${CARDS[ds[i].c].vi}${ds[i].r ? ' ngược' : ''}</b>`)[(v + k) % 3]} ${CARDS[ds[i].c].mean[ds[i].r].replace(/^Waite|([.] )Waite/g, '$1Bài').replace(/Waite/g, 'bài')}`).join(' ');
   return `<div class="tale"><b>Giải tổng</b>
     <p>${of(HELLO, 1)} Bạn đang hỏi “${esc(question())}” đúng không? ${of(BARNUM, 3)}</p>
     <p>${story}</p>
     <p>${ds.length > 1 ? `Cả trải bài có ${count('yes')} lá thuận, ${count('no')} lá nghịch${count('mid') ? `, ${count('mid')} lá lưng chừng` : ''}. ` : ''}Chốt lại, bài nói <b>${say}</b>. ${of(whys, 5)} ${of(BYE, 9)}</p></div>`;
+}
+
+/* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
+function talkHTML(ds) {
+  const t = state.talk; if (!t) return '';
+  const line = (who, text) => `<div class="msg ${who}"><span class="muted small">${who === 'bot' ? 'Người bói' : 'Người hỏi'}</span><br>${text}</div>`;
+  const out = t.list.slice(0, t.shown).map(x => {
+    const d = ds[x.card], p = POS[SPREADS[ds.length][x.card]][0].toLowerCase();
+    return line('bot', x.q) + line('user', x.ans) + line('bot', `${x.react} Vì vậy lá <b>${CARDS[d.c].vi}${d.r ? ' ngược' : ''}</b> mới ra ở chỗ ${p}.`);
+  });
+  if (t.shown === t.list.length) {
+    const [say, whys] = SAY[kindOf(sumOf(ds))];
+    out.push(line('bot', `Nghe bạn kể xong thì bài vẫn nói <b>${say}</b>. ${whys[state.tale % whys.length]} Muốn rõ hơn nữa thì phải xem riêng nha.`));
+  }
+  return `<div class="talk">${out.join('')}</div><p class="muted small">Máy đóng cả hai vai, câu trả lời là ngẫu nhiên. Người hỏi đáp kiểu nào thì người bói cũng nói là bài đã báo trước.</p>`;
+}
+function renderTalk(ds) {
+  const t = state.talk, done = t && t.shown === t.list.length;
+  $('talk').innerHTML = talkHTML(ds);
+  $('ask-more').textContent = !t ? 'Người bói hỏi thêm' : done ? 'Hỏi lại từ đầu' : 'Hỏi thêm câu nữa';
+  $('ask-more').onclick = () => {
+    if (!state.talk || state.talk.shown === state.talk.list.length) state.talk = { list: newTalk(question(), ds.length), shown: 0 };
+    state.talk.shown++; renderTalk(ds);
+    $('ask-more').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+  };
 }
 const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự ghép từ nghĩa các lá, không phải nguyên lời của Waite. Câu mở đầu, câu đoán tính cách và câu kết nói với ai cũng thấy đúng.</p>';
 
@@ -207,10 +249,11 @@ function renderReading() {
   $('reading').innerHTML = `<div class="group-header">Giải nghĩa</div><div class="quote">“${esc(question())}”</div>
     <div class="verdict">${verdictHTML(s)} <span class="muted small">tổng điểm ${signed(s)}</span></div>
     <p class="small">${overview(ds)}</p>
-    ${state.custom ? twoReaders(ds) + '<div class="group-header">Cộng điểm theo sách</div>' : ''}<div id="tale">${tale(ds, state.tale)}</div><button type="button" id="retell">Giải kiểu khác</button>${TALE_NOTE}
+    ${state.custom ? `<label class="group-header" for="said">Người bói nói gì? <span class="hint">(ghi y hệt)</span></label><textarea id="said" rows="4" placeholder="Gõ lại nguyên văn lời người đang bói để so với các lời giải bên dưới"></textarea><p class="muted small">Chỉ hiện trên máy bạn, trang không gửi hay lưu lại.</p>` + twoReaders(ds) + '<div class="group-header">Cộng điểm theo sách</div>' : ''}<div id="tale">${tale(ds, state.tale)}</div><button type="button" id="retell">Giải kiểu khác</button>${TALE_NOTE}${state.custom ? '' : '<div id="talk"></div><button type="button" id="ask-more"></button>'}
     <button type="button" class="primary" id="to-proof">Xem câu hỏi này sụp đổ</button>
     ${ds.map((d, i) => { const p = POS[SPREADS[state.n][i]]; return `<article class="reading" id="r${i}">${readingHTML(d, `${i + 1}. ${p[0]}: ${p[1]}`)}</article>`; }).join('')}`;
   $('retell').onclick = () => { $('tale').innerHTML = tale(ds, ++state.tale); };
+  if (state.custom) { $('said').value = state.said || ''; $('said').oninput = e => { state.said = e.target.value; }; } else renderTalk(ds);
   $('to-proof').onclick = () => { showTab('proof'); run(); };
 }
 
@@ -225,7 +268,7 @@ $('table').onclick = e => {
   r.classList.add('lit');
   r.scrollIntoView({ block: narrow() ? 'start' : 'nearest', behavior: calm() ? 'auto' : 'smooth' });
 };
-$('shuffle').onclick = shuffle;
+$('shuffle').onclick = () => { shuffle(); if (narrow()) $('table').scrollIntoView({ block: 'start' }); riffle(); };
 $('choose').onclick = choose;
 $('auto').onclick = () => {
   if (state.done) return;
@@ -482,6 +525,7 @@ $('samples').onclick = e => { if (e.target.tagName === 'BUTTON') { $('question')
 function asked(from) {
   for (const id of ['question', 'question2']) if ($(id) !== from) $(id).value = from.value;
   renderHead();
+  state.talk = null;
   if (state.done) renderReading();
   $('run').disabled = false; resetProof();
 }
@@ -506,4 +550,5 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
 }, 150); });
 
 syncControls(); shuffle(); resetProof();
+if (location.hash !== '#chung-minh') riffle();
 if (location.hash === '#chung-minh') showTab('proof');

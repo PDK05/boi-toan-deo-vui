@@ -289,6 +289,10 @@ textarea::placeholder { color: #999; }
 .reading img.rev, .mini img.rev, .pair img.rev { transform: rotate(180deg); }
 .reading h3 { font-size: 14px; }
 .tale { background: #1a221a; border-left: 3px solid #7dff8a; padding: 8px 10px; font-size: 13px; line-height: 1.55; }
+.talk { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.5; margin-bottom: 6px; }
+.msg { padding: 7px 10px; max-width: 92%; }
+.msg.user { align-self: flex-end; background: #2a3550; }
+.msg.bot { align-self: flex-start; background: #222; border-left: 3px solid #7dff8a; }
 .tale p { margin-top: 5px; }
 .reading .kw { color: #ffe14d; }
 .reading p { margin-top: 3px; }
