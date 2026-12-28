@@ -316,8 +316,9 @@ textarea::placeholder { color: #999; }
 .glabel.show { opacity: 1; }
 .plot canvas { position: absolute; image-rendering: pixelated; cursor: crosshair; }
 .axis { position: absolute; font-size: 12px; color: #aaa; }
-.hist { position: absolute; inset: 26px 0 0; display: flex; gap: 2px; align-items: stretch; }
-.bar { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0; border: 0; background: none; color: #aaa; font-size: 11px; }
+#view-toggle { align-self: center; padding: 7px 18px; }
+.hist { position: absolute; inset: 26px 0 0; display: flex; justify-content: center; gap: 2px; align-items: stretch; }
+.bar { flex: 1; min-width: 0; max-width: 90px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0; border: 0; background: none; color: #aaa; font-size: 11px; }
 .bar:hover, .bar.sel { background: #161c2c; }
 .bar i { display: block; border-radius: 4px 4px 0 0; transform-origin: bottom; transform: scaleY(0); transition: transform .7s cubic-bezier(.2,.75,.2,1); }
 .hist.show .bar i { transform: none; }

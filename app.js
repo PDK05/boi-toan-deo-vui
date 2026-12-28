@@ -241,8 +241,34 @@ const wait = ms => new Promise(r => setTimeout(r, calm() ? 0 : ms));
 const allFaces = () => (state.rev ? [0, 1] : [0]).flatMap(r => CARDS.map((_, c) => ({ c, r })));
 const mine = () => state.done ? drawn() : null; // lần bốc ở tab đầu, để đánh dấu trong biển trường hợp
 
+const isChart = () => state.n > 2 || !!state.chart; // 1, 2 lá có thể xem bằng lá bài/ô màu hoặc biểu đồ
+function syncView() {
+  $('view-toggle').hidden = state.n > 2;
+  $('view-toggle').textContent = isChart() ? (state.n === 1 ? 'Xem lá bài' : 'Xem bảng ô màu') : 'Xem biểu đồ';
+}
+function hint() {
+  const mark = mine() && mine().length === state.n;
+  if (isChart()) return [, 'Một lá thì chưa ra hình chuông, vì đây chỉ là điểm của từng mặt bài. Chọn nhiều lá để cộng điểm lại sẽ thấy hình chuông.', 'Hai lá đã bắt đầu dồn vào giữa. Càng nhiều lá, hình chuông càng rõ.'][state.n] || 'Mỗi cột gom mọi cách bốc có cùng tổng điểm. Rê chuột hoặc chạm để xem số.' + (mark ? ' Cột đánh dấu xanh lá là lần bốc của bạn.' : '');
+  return [, 'Bấm vào một lá để xem nó sẽ trả lời câu hỏi thế nào.', 'Mỗi ô là một cặp lá: hàng là lá đầu, cột là lá sau. Rê chuột hoặc chạm để xem.'][state.n] + (mark ? ' Ô viền xanh lá là lần bốc của bạn.' : '');
+}
+$('view-toggle').onclick = () => {
+  state.chart = !state.chart;
+  syncView(); buildPlot();
+  if (!state.ran) return;
+  if (isChart()) { const h = $('plot').querySelector('.hist'); h.offsetHeight; h.classList.add('show'); }
+  else if (state.n === 1) { minis.forEach(showMini); layoutMinis(true); }
+  else paintMatrix(runId);
+  $('p-stats').textContent = hint();
+};
+function showMini(b) {
+  const m = mine(), my = m && m.length === 1 ? m[0] : null;
+  b.innerHTML = img(b.d, true); b.setAttribute('aria-label', label(b.d)); b.title = label(b.d);
+  if (my && b.d.c === my.c && b.d.r === my.r) b.classList.add('mine');
+}
+
 function resetProof() {
   runId++; state.ran = false;
+  $('view-toggle').disabled = false; syncView();
   dist = distribution(state.n, state.rev);
   $('p-total').textContent = big(dist.total); $('p-total').title = big(dist.total);
   $('p-yes').textContent = $('p-no').textContent = '?';
@@ -256,10 +282,10 @@ function resetProof() {
 
 function buildPlot() {
   const plot = $('plot'); plot.innerHTML = ''; minis = [];
-  plot.classList.toggle('tall', state.n === 1);
-  if (state.n === 1) buildMinis(plot);
-  else if (state.n === 2) buildMatrix(plot);
-  else buildHist(plot);
+  plot.classList.toggle('tall', state.n === 1 && !isChart());
+  if (isChart()) buildHist(plot);
+  else if (state.n === 1) buildMinis(plot);
+  else buildMatrix(plot);
 }
 
 // 1 lá: từng mặt bài, xếp thành 3 khối
@@ -374,28 +400,24 @@ function collapse(instant) {
 async function run() {
   resetProof();
   const id = runId, stop = () => id !== runId;
-  $('run').disabled = true;
+  $('run').disabled = $('view-toggle').disabled = true;
   if (narrow()) $('stage').scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
   await wait(700); if (stop()) return;
-  if (state.n === 1) {
-    const m = mine(), my = m && m.length === 1 ? m[0] : null;
+  if (isChart()) $('plot').querySelector('.hist').classList.add('show');
+  else if (state.n === 1) {
     for (let i = 0; i < minis.length; i++) {
-      const b = minis[i]; b.innerHTML = img(b.d, true); b.setAttribute('aria-label', label(b.d)); b.title = label(b.d);
-      if (my && b.d.c === my.c && b.d.r === my.r) b.classList.add('mine');
+      showMini(minis[i]);
       if (i % 6 === 5) { await wait(24); if (stop()) return; }
     }
     await wait(700); if (stop()) return;
     layoutMinis(true);
-  } else if (state.n === 2) await paintMatrix(id);
-  else { $('plot').querySelector('.hist').classList.add('show'); }
+  } else await paintMatrix(id);
   await wait(1000); if (stop()) return;
   await collapse(); if (stop()) return;
-  state.ran = true; $('run').disabled = false;
+  state.ran = true; $('run').disabled = $('view-toggle').disabled = false;
   $('p-yes').textContent = pct(dist.yes, dist.total); $('p-no').textContent = pct(dist.no, dist.total);
   $('after').textContent = 'Có. Không. Lưng chừng. Bài đã trả lời đủ cả ba.'; $('after').classList.add('show');
-  const mark = mine() && mine().length === state.n ? ' Ô viền xanh lá là lần bốc của bạn.' : '';
-  $('p-stats').textContent = [, 'Bấm vào một lá để xem nó sẽ trả lời câu hỏi thế nào.', 'Mỗi ô là một cặp lá: hàng là lá đầu, cột là lá sau. Rê chuột hoặc chạm để xem.', ][state.n] || 'Mỗi cột gom mọi cách bốc có cùng tổng điểm. Rê chuột hoặc chạm để xem số.';
-  $('p-stats').textContent += state.n > 2 ? mark.replace('Ô viền', 'Cột đánh dấu') : mark;
+  $('p-stats').textContent = hint();
   renderProof();
 }
 
@@ -479,7 +501,7 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => {
   lastW = innerWidth;
   if (state.done) renderSpread(true); else if (!state.choosing) renderFan();
   if ($('view-proof').hidden) return;
-  if (state.n === 1) layoutMinis(state.ran); else if (state.n === 2) sizeMatrix();
+  if (isChart()) ; else if (state.n === 1) layoutMinis(state.ran); else sizeMatrix();
   if (state.ran) collapse(true);
 }, 150); });
 
