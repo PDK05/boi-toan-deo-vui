@@ -91,39 +91,17 @@ function endLine(q, kind, i) {
 }
 const personaOf = (ds, v) => ['anh', 'chị'][(ds.reduce((t, d) => t + d.c * 2 + d.r, 0) + v) % 2];
 const asPersona = (t, a) => t.replace(/(^|[.!?] )\{a\}/g, (m, x) => x + a[0].toUpperCase() + a.slice(1)).replace(/\{a\}/g, a);
-// Câu hỏi chung chung thì người bói tự bịa cả câu chuyện. Mỗi chủ đề có 4 đoạn, mỗi đoạn 5 kiểu, ghép theo bộ bài và lần đổi; trong [ ] là chi tiết bịa
-const FABLE = {
-  love: [
-    ['Có [một người ít nói, hay nhìn em mà quay đi chỗ khác] nha.', 'Có [một người mặc đồ tối màu, cười hiền] đứng trong bài nè.', 'Có [một người quen qua bạn bè, tay hay cầm điện thoại] nha.', 'Có [một người cứng miệng mà mềm lòng], em biết là ai mà.', 'Có [một người từng nhắn cho em lúc nửa đêm] đó.'],
-    ['Hai bên từng [đi chung một đoạn đường về].', 'Hai bên từng [ngồi quán nước tới lúc người ta dọn ghế].', 'Hai bên từng [hứa đi chơi xa mà chưa đi được].', 'Hai bên từng [nghe chung một bài hát] rồi giờ ai cũng né bài đó.', 'Hai bên từng [chụp chung một tấm hình] mà không ai đăng.'],
-    ['Có một bữa [trời mưa, người ta định nói gì đó rồi thôi].', 'Có một bữa [em đợi hơn nửa tiếng mà không trách].', 'Có một bữa [em đọc được một tin nhắn không phải gửi cho em].', 'Có một bữa [cả hai cùng im, không ai chịu gọi trước].', 'Có một bữa [người ta quay lại nhìn em mà em không thấy].'],
-    ['Từ đó tới giờ [người ta vẫn mở lại tin nhắn cũ].', 'Giờ thì [người ta hỏi thăm em qua một người khác].', 'Giờ thì [người ta còn giữ một món đồ của em].', 'Từ đó tới giờ [em cũng chưa kể thật với ai].', 'Giờ thì [người ta coi story của em mà không thả gì hết].'],
-  ],
-  work: [
-    ['Chỗ em có [một chị lớn tuổi hơn, nói ngọt mà để bụng] nha.', 'Chỗ em có [một người đeo kính, hay hỏi dò chuyện của em].', 'Chỗ em có [một ông sếp nóng tính mà nể em].', 'Chỗ em có [một người mới vô mà được lòng cấp trên].', 'Chỗ em có [một người sắp nghỉ mà chưa nói ai].'],
-    ['Có lần [em làm xong mà người khác nhận công].', 'Có lần [em bị nhắc trước mặt mọi người].', 'Có lần [em ở lại trễ mà không ai hỏi một câu].', 'Có lần [em soạn đơn nghỉ rồi lại xóa].', 'Có lần [em cứu một việc gấp mà không ai cảm ơn].'],
-    ['Bữa đó về [em nằm nghĩ tới khuya].', 'Bữa đó về [em có nhắn cho một người bạn thân].', 'Bữa đó về [em mở mấy trang tìm việc ra coi].', 'Bữa đó về [em không ăn cơm nổi].', 'Bữa đó về [em tự hứa là hết năm sẽ khác].'],
-    ['Giờ thì [đang có người nhắc tên em ở một chỗ khác].', 'Giờ thì [có một tờ giấy chờ người ta ký].', 'Giờ thì [người ta đang coi thái độ của em].', 'Giờ thì [có một cuộc họp liên quan tới em mà em chưa biết].', 'Giờ thì [một người cũ muốn rủ em làm chung].'],
-  ],
-  study: [
-    ['Có [một thầy cô nhìn ra em khá mà không nói].', 'Có [một đứa bạn hay so điểm với em].', 'Có [một cuốn tập em ghi được nửa chừng rồi bỏ].', 'Có [một người trong nhà hay hỏi chuyện học].', 'Có [một môn em từng rất thích mà giờ sợ].'],
-    ['Có lần [em biết làm mà ghi sai đáp án].', 'Có lần [em ngồi trong phòng thi mà đầu trống trơn].', 'Có lần [em thức trắng rồi ngủ quên].', 'Có lần [em giấu điểm không cho nhà biết].', 'Có lần [em bị một câu nói làm nản luôn].'],
-    ['Từ bữa đó [em học mà cứ sợ lặp lại].', 'Từ bữa đó [em hay để bài tới sát ngày].', 'Từ bữa đó [em cất điện thoại được hai ngày rồi lại lấy ra].', 'Từ bữa đó [em không giơ tay nữa].', 'Từ bữa đó [em tự học một mình nhiều hơn].'],
-    ['Giờ thì [em đang chần chừ giữa hai hướng].', 'Giờ thì [có một người sẵn lòng chỉ bài mà em ngại hỏi].', 'Giờ thì [còn đúng một phần em cứ né hoài].', 'Giờ thì [em lên tay mà em không nhận ra].', 'Giờ thì [em đang đợi một thông báo].'],
-  ],
-  money: [
-    ['Có [một người quen từng rủ em góp vốn] nha.', 'Có [một khoản tiền kẹt ở chỗ người khác].', 'Có [một món đồ em mua rồi để đó].', 'Có [một người trong nhà trông vô em].', 'Có [một cuốn sổ em ghi chi tiêu được mấy trang].'],
-    ['Có lần [em cho mượn mà không dám đòi].', 'Có lần [em suýt xuống tiền rồi rút lại].', 'Có lần [em bị trừ một khoản mà không hiểu vì sao].', 'Có lần [em trúng một món nhỏ rồi xài hết].', 'Có lần [em trả giùm người ta].'],
-    ['Từ đó [em hay coi số dư lúc nửa đêm].', 'Từ đó [em giấu bớt chuyện tiền với người nhà].', 'Từ đó [em mua gì cũng tính tới tính lui].', 'Từ đó [em muốn có thêm một nghề tay trái].', 'Từ đó [em không tin lời hứa miệng nữa].'],
-    ['Giờ thì [có một mối đang chờ em trả lời].', 'Giờ thì [có người sắp nhắc lại chuyện nợ cũ].', 'Giờ thì [có một khoản nhỏ sắp về].', 'Giờ thì [em đang tính một chuyện mà chưa nói ai].', 'Giờ thì [có người để ý cách em làm ăn].'],
-  ],
-  life: [
-    ['Có [một người trong nhà đang lo cho em mà không nói] nha.', 'Có [một người bạn lâu rồi không liên lạc].', 'Có [một căn phòng nhỏ, em hay ngồi một mình ở đó].', 'Có [một người lớn tuổi, tóc bạc, đứng sau lưng em].', 'Có [một người vừa bước ra khỏi cuộc sống của em].'],
-    ['Có lần [em định nói thật mà lại cười cho qua].', 'Có lần [em bỏ lỡ một cuộc gọi quan trọng].', 'Có lần [em khóc mà không ai biết].', 'Có lần [em đi một mình rất lâu ngoài đường].', 'Có lần [em nhận lỗi giùm người khác].'],
-    ['Từ bữa đó [em hay mơ thấy chỗ cũ].', 'Từ bữa đó [em ít chia sẻ hẳn].', 'Từ bữa đó [em hay giật mình lúc ba bốn giờ sáng].', 'Từ bữa đó [em giữ lại một món đồ nhỏ].', 'Từ bữa đó [em tự hứa một chuyện mà chưa làm].'],
-    ['Giờ thì [có một tin sắp tới từ phương xa].', 'Giờ thì [có người đang nhắc tên em].', 'Giờ thì [em đứng trước một cánh cửa mà chưa gõ].', 'Giờ thì [có người muốn xin lỗi em].', 'Giờ thì [một chuyện cũ sắp được khép lại].'],
-  ],
+// Câu hỏi chung chung thì người bói kể hẳn thành chuyện. Cảnh chọn theo bộ của lá và lá đó thuận, lưng chừng hay nghịch
+const SCENE = {
+  w: { yes: ['có bữa em hứng lên làm một lèo tới khuya mà vui', 'có bữa em quyết cái rụp, ai cũng bất ngờ'], mid: ['có bữa em tính đi rồi lại thôi', 'có bữa em đứng trước cửa mà chưa dám vô'], no: ['có bữa em ôm hết việc rồi về nằm thở', 'có bữa em bực quá bỏ ngang'] },
+  c: { yes: ['có bữa ngồi ăn với người mình thương mà cười hoài', 'có bữa em nhận một tin nhắn mà vui cả ngày'], mid: ['có bữa em mở hình cũ ra coi lại', 'có bữa em ngồi một mình nghe đi nghe lại một bài'], no: ['có bữa em nghe một câu mà buồn tới giờ', 'có bữa em cười ngoài mặt rồi về khóc'] },
+  s: { yes: ['có bữa em nói thẳng ra một lần rồi nhẹ người', 'có bữa em tự gỡ được một chuyện rối lâu ngày'], mid: ['có bữa em soạn một tin dài rồi xóa', 'có bữa em nghe hai bên nói mà không biết tin ai'], no: ['có bữa em nằm trằn trọc tới sáng', 'có bữa cãi một trận rồi không ai nói với ai nữa'] },
+  p: { yes: ['có bữa em cầm món tiền tự mình làm ra mà sướng', 'có bữa em mua được cái mình muốn lâu rồi'], mid: ['có bữa em ngồi tính tới tính lui một khoản', 'có bữa em một tay lo việc này một tay lo việc nọ'], no: ['có bữa em mở ví ra mà thở dài', 'có bữa em trả giùm người ta rồi không dám nhắc'] },
+  m: { yes: ['có một bước ngoặt mà nhờ nó em mới được như giờ', 'có bữa em tự dưng thấy thông suốt hẳn'], mid: ['có một chuyện lớn mà em chưa kể hết với ai', 'có một đoạn em chỉ biết chờ thôi'], no: ['có một chuyện ập tới làm em đổi hẳn', 'có bữa em phải buông một thứ mà em tiếc lắm'] },
 };
+// Lá hình (Tiểu Đồng, Hiệp Sĩ, Nữ Hoàng, Vua) thì kể thành một người
+const PERSON = { 11: 'một người nhỏ tuổi, hay nhắn tin', 12: 'một người hay đi, tới rồi lại đi', 13: 'một người phụ nữ, nhìn hiền mà để ý hết', 14: 'một người đàn ông chững chạc, ít nói' };
+const sceneOf = (d, k) => SCENE[CARDS[d.c].id[0]][kindOf(scoreOf(d))][k % 2];
 const isVague = q => kindOfQuestion(q) === 'how' || (topicOf(q) === 'life' && kindOfQuestion(q) === 'yesno');
 // v: lần đổi cách kể
 function tellStory(ds, q, v) {
@@ -131,10 +109,14 @@ function tellStory(ds, q, v) {
   const mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]], s = { past: scoreOf(ds[0]), now: sumOf(mid), next: scoreOf(ds[n - 1]) }, k = x => kindOf(s[x]);
   const turn = (a, b) => k(a) === k(b) ? 'Rồi ' : 'Nhưng mà ';
   const a = personaOf(ds, v), up = t => t[0].toUpperCase() + t.slice(1);
-  const fable = isVague(q) && [0, 1, 2, 3].map(i => FABLE[topicOf(q)][i][(Math.floor(seed / 5 ** i) + v * (i + 1)) % 5].replace(/\[(.+?)\]/, '<u class="made">$1</u>')).join(' ');
+  const court = ds.find(d => CARDS[d.c].id[0] !== 'm' && +CARDS[d.c].id.slice(1) > 10), vague = isVague(q);
   // lá giữa tiêu biểu: lá cùng chiều với tổng của đoạn giữa
   const key = mid.find(d => kindOf(scoreOf(d)) === k('now'));
-  const body = fable ? [`Em hỏi chung vậy thôi chứ {a} thấy rõ lắm nha. ${fable}`, `${turn('past', 'next')}${of(T.next[k('next')], 7)} nha.`] : n === 1
+  const c0 = seed + v, sceneNow = key || mid[0];
+  const body = vague ? [`Em hỏi chung vậy thôi chứ {a} thấy rõ lắm nha.${court ? ` Trong bài có ${PERSON[+CARDS[court.c].id.slice(1)]}.` : ''}`,
+    ...(n === 1 ? [] : [`Hồi trước á ${sceneOf(ds[0], c0)}, kiểu ${sayOf(ds[0])} á.`]),
+    `${n === 1 ? 'Dạo này á' : turn('past', 'now').trim() + ' gần đây'} ${sceneOf(sceneNow, c0 + 1)}, kiểu ${sayOf(sceneNow)}.`,
+    `${n === 1 ? 'Rồi ' : turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${n > 2 ? ` Tại {a} thấy khúc sau nó kiểu ${sayOf(ds[n - 1])}.` : ''}`] : n === 1
     ? [`Về chuyện của em á, {a} thấy ${of(T.now[k('now')], 2)}, kiểu ${sayOf(ds[0])} á.`, of(TELL.self, 3), of(TELL.why, 5), `${up(of(T.next[k('next')], 7))} nha.`]
     : [`Về chuyện của em á, {a} thấy ${of(T.past[k('past')], 1)}, kiểu ${sayOf(ds[0])} á.`, `${turn('past', 'now')}${of(T.now[k('now')], 2)}${key ? `, ${sayOf(key)}` : ''}.`, of(TELL.self, 3), of(TELL.why, 5), `${turn('now', 'next')}${of(T.next[k('next')], 7)} nha.${n > 2 ? ` Tại {a} thấy khúc sau nó kiểu ${sayOf(ds[n - 1])}.` : ''}`];
   const text = [`${of(TELL.hello, 1)} Em hỏi “${esc(q)}” đúng không.`, body.join(' '), `${of(T.tip, 4)} nha. ${endLine(q, kindOf(sumOf(ds)), Math.floor(seed / 6) + v)} ${of(TELL.bye, 9)}`];

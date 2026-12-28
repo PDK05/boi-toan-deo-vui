@@ -157,9 +157,9 @@ const nameOf = d => CARDS[d.c].vi + (d.r ? ' ngược' : '') + ` (${signed(score
 function tale(ds, v = 0) {
   const n = ds.length, mid = n > 2 ? ds.slice(1, -1) : [ds[n - 1]];
   const gist = `<details><summary>Nghĩa từng lá theo Waite</summary>${ds.map((d, i) => `${i + 1}. <b>${nameOf(d)}</b>: ${CARDS[d.c].kw[d.r]}.`).join('<br>')}</details>`;
-  const src = isVague(question()) ? `Câu “sắp tới” dựa vào ${nameOf(ds[n - 1])}, câu chốt dựa vào tổng điểm.` : n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
-  const q = question(), made = isVague(q) ? `<p class="small made-note">Bạn chỉ hỏi ${q.split(/\s+/).length} chữ. Mọi chỗ gạch chân là chi tiết bịa, không lá nào nói vậy.</p>` : '';
-  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}${made}<p class="muted small">${src}</p>${gist}</div>`;
+  const src = n === 1 ? `Dựa vào lá ${nameOf(ds[0])}.` : `Lúc đầu: ${nameOf(ds[0])}. Bây giờ: ${mid.map(nameOf).join(', ')}. Sắp tới: ${nameOf(ds[n - 1])}.`;
+  const q = question();
+  return `<div class="tale"><b>Giải tổng</b>${tellStory(ds, q, v)}<p class="muted small">${src}</p>${gist}</div>`;
 }
 
 /* Hỏi thêm: mỗi lần bấm hiện một lượt người bói hỏi, người hỏi đáp, người bói xoay theo */
@@ -186,7 +186,7 @@ function renderTalk(ds) {
     $('ask-more').scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
   };
 }
-const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết, mô phỏng cách nói của người bói online. Tốt hay xấu thì theo điểm các lá, còn câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
+const TALE_NOTE = '<p class="muted small">Lời kể này do trang tự viết từ nghĩa các lá, mô phỏng cách nói của người bói online. Cảnh và người trong chuyện là minh họa. Câu đoán tính cách và câu “tại vì” được chọn không dựa vào nghĩa lá nào, ai nghe cũng thấy đúng.</p>';
 
 // Cùng một bộ bài, hai người giải: mỗi người nhấn các lá hợp ý mình và lái các lá trái ý. side = 1 kể theo hướng tốt, -1 theo hướng xấu
 function spin(ds, side) {
