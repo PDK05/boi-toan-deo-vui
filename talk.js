@@ -14,6 +14,10 @@ const ASK = {
       ['Hình như có ạ.', '{a} không muốn nói đâu, mà bài cũng hiện một bóng người nữa.'],
       ['Dạ không có.', 'Có thể em chưa biết thôi, hoặc người thứ ba ở đây là gia đình, là công việc.'],
       ['Em không chắc nữa.', 'Cái không chắc của em chính là trực giác đang nhắc đó.']] },
+    { q: 'Người ta lớn hơn hay nhỏ hơn em?', a: [
+      ['Lớn hơn em mấy tuổi ạ.', 'Đó, lớn hơn nên hay coi em là con nít, có chuyện gì cũng giấu.'],
+      ['Nhỏ hơn em ạ.', 'Nhỏ hơn thì chưa đủ chín, em phải là người chờ thôi.'],
+      ['Bằng tuổi ạ.', 'Bằng tuổi thì hay hơn thua, không ai nhịn ai.']] },
   ],
   work: [
     { q: 'Em đang đi làm hay đang tính chuyển chỗ?', a: [
@@ -85,10 +89,24 @@ function topicOf(q) {
 }
 const pickOne = a => a[randInt(a.length)];
 const mixed = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = randInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-// 4 lượt hỏi cho chủ đề cụ thể (3 riêng + 1 chung), 3 lượt cho câu hỏi chung
+// Hỏi tuổi: tuổi nào cũng thành "lý do". Ba nhóm 18–22, 23–29, 30 trở lên, mỗi nhóm có sẵn một câu cho từng chủ đề
+const AGE_ASK = ['Em năm nay bao nhiêu tuổi rồi?', 'Cho {a} xin cái tuổi nha em.', 'Em sinh năm nhiêu, giờ là mấy tuổi rồi?'];
+const AGE = {
+  love: ['Đó, tuổi này còn yêu bằng cảm xúc, chưa đủ chín nên mới hay hiểu lầm nhau.', 'Tuổi này là lưng chừng, một bên muốn nghiêm túc, một bên còn muốn bay, nên mới lấn cấn.', 'Tuổi này chín rồi, mà chín quá nên giữ kẽ, không ai chịu xuống nước trước.'],
+  work: ['Tuổi này còn nóng, chưa đủ độ chín nên người ta chưa dám giao việc lớn.', 'Tuổi này đang vô vận chuyển mình, đứng yên là thấy bứt rứt liền.', 'Tuổi này kinh nghiệm có rồi, mà vì vậy nên em ngại bắt đầu lại.'],
+  study: ['Tuổi này ham vui, đầu óc sáng mà chưa chịu ngồi yên.', 'Tuổi này học mà trong đầu lo chuyện đi làm, nên bị phân tâm.', 'Tuổi này còn đi học là quý lắm, mà gánh nhiều thứ nên hay đuối.'],
+  money: ['Tuổi này chưa giữ được tiền đâu, phải qua một lần vấp mới chín.', 'Tuổi này tiền bắt đầu vô mà cũng là tuổi dễ tin người nhất.', 'Tuổi này lộc tới muộn, mà muộn thì mới bền.'],
+  life: ['Tuổi này còn non, chuyện gì cũng thấy to, từ từ sẽ chín.', 'Tuổi này là tuổi giao thời, ai cũng chông chênh hết đó.', 'Tuổi này trải đời rồi, nên buồn mà không nói ra.'],
+};
+function ageRound(t) {
+  const band = randInt(3), ages = [[18, 22], [23, 29], [30, 45]].map(([lo, hi]) => lo + randInt(hi - lo + 1)), other = (band + 1 + randInt(2)) % 3;
+  return { q: pickOne(AGE_ASK), a: [[`Dạ em ${ages[band]} tuổi ạ.`, AGE[t][band]]], alt: `Nếu đáp ${ages[other]} tuổi thì người bói sẽ nói: “${AGE[t][other]}”` };
+}
+// 4 lượt hỏi: 1 câu hỏi tuổi ở lượt đầu hoặc lượt hai, và 3 câu theo chủ đề
 function newTalk(q, count) {
-  const t = topicOf(q), qs = t === 'life' ? mixed(ASK.life) : [...mixed(ASK[t]), pickOne(ASK.life)];
+  const t = topicOf(q), qs = mixed(ASK[t]).slice(0, 3);
+  qs.splice(randInt(2), 0, ageRound(t));
   let order = [];
   while (order.length < qs.length) order = order.concat(mixed([...Array(count).keys()]));
-  return qs.map((x, i) => { const [ans, react] = pickOne(x.a); return { q: x.q, ans, react, card: order[i] }; });
+  return qs.map((x, i) => { const [ans, react] = pickOne(x.a); return { q: x.q, ans, react, alt: x.alt, card: order[i] }; });
 }
